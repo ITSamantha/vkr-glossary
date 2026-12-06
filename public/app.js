@@ -103,7 +103,13 @@ function layout(g) {
     });
     branches.push({ from: 'ROOT', to: catId, category: block.cat });
     block.items.forEach((n, i) => {
-      nodes.push({ ...n, kind: 'term', x: termX, y: block.y + i * row + 8 });
+      nodes.push({
+        ...n,
+        kind: 'term',
+        x: termX,
+        y: block.y + i * row + 8,
+        labelW: textWidth(n.term),
+      });
       branches.push({ from: catId, to: n.id, category: block.cat });
     });
   }
@@ -114,7 +120,7 @@ function layout(g) {
   });
   edges = g.edges.map((e) => ({ ...e, a: index.get(e.from), b: index.get(e.to) })).filter((e) => e.a && e.b);
   const widest = Math.max(...nodes.filter((n) => n.kind === 'term').map((n) => textWidth(n.term)), 80);
-  svg.setAttribute('width', String(termX + widest + 36));
+  svg.setAttribute('width', String(termX + widest + 280));
   svg.setAttribute('height', String(Math.max(y + 12, size().h)));
 }
 
@@ -145,27 +151,30 @@ function draw() {
     }));
   }
   if (selected) {
-    for (const e of edges) {
-      if (e.from !== selected && e.to !== selected) continue;
-      svg.appendChild(el('path', {
-        d: curve(e.a, e.b),
-        class: 'rel',
-      }));
-      const lx = (e.a.x + e.b.x) / 2;
-      const ly = (e.a.y + e.b.y) / 2 - 8;
-      const label = el('text', { x: lx, y: ly, class: 'edge-label', 'text-anchor': 'middle' }, e.label);
+    const rels = edges
+      .filter((e) => e.from === selected || e.to === selected)
+      .sort((p, q) => Math.abs(p.a.y - p.b.y) - Math.abs(q.a.y - q.b.y));
+    rels.forEach((e, i) => {
+      const x1 = e.a.x + 16 + (e.a.labelW || 0);
+      const x2 = e.b.x + 16 + (e.b.labelW || 0);
+      const right = Math.max(x1, x2) + 26 + i * 14;
+      const d = 'M ' + x1 + ' ' + e.a.y + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + x2 + ' ' + e.b.y;
+      svg.appendChild(el('path', { d, class: 'rel' }));
+      const label = el('text', {
+        x: right + 6,
+        y: (e.a.y + e.b.y) / 2 + 4,
+        class: 'edge-label',
+      }, e.label);
       svg.appendChild(label);
       const box = label.getBBox();
-      const bg = el('rect', {
-        x: box.x - 4,
+      svg.insertBefore(el('rect', {
+        x: box.x - 3,
         y: box.y - 1,
-        width: box.width + 8,
+        width: box.width + 6,
         height: box.height + 2,
         fill: '#fff',
-        stroke: '#ddd',
-      });
-      svg.insertBefore(bg, label);
-    }
+      }), label);
+    });
   }
   for (const n of nodes) {
     const term = terms.get(n.id);
