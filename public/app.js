@@ -143,7 +143,7 @@ function layout(g) {
   edges = g.edges.map((e) => ({ ...e, a: index.get(e.from), b: index.get(e.to) })).filter((e) => e.a && e.b);
   const widest = Math.max(...nodes.filter((n) => n.kind === 'term').map((n) => textWidth(n.term)), 80);
   laneX = termX + 16 + widest;
-  svg.setAttribute('width', String(laneX + 240));
+  svg.setAttribute('width', String(laneX + 420));
   svg.setAttribute('height', String(Math.max(y + 12, size().h)));
 }
 
@@ -188,7 +188,9 @@ function draw() {
         if (n.kind !== 'term' || n.y < top - 1 || n.y > bot + 1) continue;
         gutter = Math.max(gutter, n.x + 16 + (n.labelW || 0));
       }
-      const right = gutter + 32 + i * 16;
+      const span = Math.abs(e.b.y - e.a.y);
+      const bulge = Math.min(220, Math.max(96, span * 0.62)) + i * 16;
+      const right = gutter + bulge;
       const d = 'M ' + x1 + ' ' + e.a.y
         + ' L ' + gutter + ' ' + e.a.y
         + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + gutter + ' ' + e.b.y
