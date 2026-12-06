@@ -201,16 +201,18 @@ function draw() {
         gutter = Math.max(gutter, n.x + 16 + (n.labelW || 0));
       }
       const span = Math.abs(e.b.y - e.a.y);
-      const bulge = Math.min(128, Math.max(52, span * 0.26)) + i * 12;
+      const bulge = Math.min(88, Math.max(40, span * 0.2)) + i * 10;
       const right = gutter + bulge;
-      const tip = x2 + 18;
+      const tip = x2 + 12;
+      const approach = Math.max(gutter, tip + 28);
       const d = 'M ' + x1 + ' ' + e.a.y
         + ' L ' + gutter + ' ' + e.a.y
-        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + tip + ' ' + e.b.y;
+        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + approach + ' ' + e.b.y
+        + ' L ' + tip + ' ' + e.b.y;
       svg.appendChild(el('path', { d, class: 'rel', 'marker-end': 'url(#arrow)' }));
       const label = el('text', {
-        x: right + 6,
-        y: (e.a.y + e.b.y) / 2 + 4,
+        x: x2,
+        y: e.b.y - 7,
         class: 'edge-label',
       }, e.label);
       svg.appendChild(label);
