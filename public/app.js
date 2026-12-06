@@ -181,8 +181,8 @@ function draw() {
     marker.setAttribute('viewBox', '0 0 10 10');
     marker.setAttribute('refX', '9');
     marker.setAttribute('refY', '5');
-    marker.setAttribute('markerWidth', '7');
-    marker.setAttribute('markerHeight', '7');
+    marker.setAttribute('markerWidth', '6');
+    marker.setAttribute('markerHeight', '6');
     marker.setAttribute('orient', 'auto');
     marker.appendChild(el('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#222' }));
     defs.appendChild(marker);
@@ -203,10 +203,10 @@ function draw() {
       const span = Math.abs(e.b.y - e.a.y);
       const bulge = Math.min(128, Math.max(52, span * 0.26)) + i * 12;
       const right = gutter + bulge;
+      const tip = x2 + 18;
       const d = 'M ' + x1 + ' ' + e.a.y
         + ' L ' + gutter + ' ' + e.a.y
-        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + gutter + ' ' + e.b.y
-        + ' L ' + (x2 + 2) + ' ' + e.b.y;
+        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + tip + ' ' + e.b.y;
       svg.appendChild(el('path', { d, class: 'rel', 'marker-end': 'url(#arrow)' }));
       const label = el('text', {
         x: right + 6,
