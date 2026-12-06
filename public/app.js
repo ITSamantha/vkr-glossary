@@ -143,7 +143,7 @@ function layout(g) {
   edges = g.edges.map((e) => ({ ...e, a: index.get(e.from), b: index.get(e.to) })).filter((e) => e.a && e.b);
   const widest = Math.max(...nodes.filter((n) => n.kind === 'term').map((n) => textWidth(n.term)), 80);
   laneX = termX + 16 + widest;
-  svg.setAttribute('width', String(laneX + 420));
+  svg.setAttribute('width', String(laneX + 240));
   svg.setAttribute('height', String(Math.max(y + 12, size().h)));
 }
 
@@ -181,10 +181,17 @@ function draw() {
     rels.forEach((e, i) => {
       const x1 = e.a.x + 16 + (e.a.labelW || 0);
       const x2 = e.b.x + 16 + (e.b.labelW || 0);
-      const right = laneX + 36 + i * 18;
+      const top = Math.min(e.a.y, e.b.y);
+      const bot = Math.max(e.a.y, e.b.y);
+      let gutter = Math.max(x1, x2);
+      for (const n of nodes) {
+        if (n.kind !== 'term' || n.y < top - 1 || n.y > bot + 1) continue;
+        gutter = Math.max(gutter, n.x + 16 + (n.labelW || 0));
+      }
+      const right = gutter + 32 + i * 16;
       const d = 'M ' + x1 + ' ' + e.a.y
-        + ' L ' + laneX + ' ' + e.a.y
-        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + laneX + ' ' + e.b.y
+        + ' L ' + gutter + ' ' + e.a.y
+        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + gutter + ' ' + e.b.y
         + ' L ' + x2 + ' ' + e.b.y;
       svg.appendChild(el('path', { d, class: 'rel' }));
       const label = el('text', {
