@@ -95,10 +95,12 @@ h1 { margin: 0; font-size: 18px; font-weight: 650; }
 .legend span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .swatch { width: 8px; height: 8px; border-radius: 50%; }
 
-#map { width: 100%; height: calc(100% - 64px); display: block; }
+.map-wrap { height: calc(100% - 64px); overflow: auto; }
+#map { display: block; }
 .hint { margin: 0; padding: 0 14px 10px; color: var(--muted); font-size: 12px; }
 
-.node-label { font-size: 12px; fill: #222; pointer-events: none; font-family: system-ui, sans-serif; }
+.column-title { font-size: 12px; font-family: system-ui, sans-serif; }
+.node-label { font-size: 13px; fill: #222; pointer-events: none; font-family: system-ui, sans-serif; }
 .edge { stroke: #ccc; stroke-width: 1; fill: none; }
 .edge-label { font-size: 11px; fill: #555; pointer-events: none; }
 

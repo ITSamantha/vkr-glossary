@@ -17,6 +17,7 @@ let graph = null;
 let terms = new Map();
 let nodes = [];
 let edges = [];
+let columns = [];
 let selected = null;
 let drag = null;
 
@@ -54,42 +55,56 @@ async function boot() {
   draw();
 }
 
+function textWidth(text) {
+  const probe = el('text', { class: 'node-label' }, text);
+  svg.appendChild(probe);
+  const width = probe.getBBox().width;
+  probe.remove();
+  return width;
+}
+
 function layout(g) {
-  const { w, h } = size();
   const cats = Object.keys(g.categories);
   const byCat = new Map();
   for (const n of g.nodes) {
     if (!byCat.has(n.category)) byCat.set(n.category, []);
     byCat.get(n.category).push(n);
   }
-  const cx = w / 2;
-  const cy = h / 2 + 8;
-  const radius = Math.min(w, h) * 0.33;
+  const rowH = 30;
   nodes = [];
-  cats.forEach((cat, i) => {
+  columns = [];
+  let x = 16;
+  let bottom = 80;
+  for (const cat of cats) {
     const items = byCat.get(cat) || [];
-    const angle = -Math.PI / 2 + (i / cats.length) * Math.PI * 2;
-    const ox = cx + Math.cos(angle) * radius;
-    const oy = cy + Math.sin(angle) * radius * 0.86;
-    const cols = items.length > 4 ? 2 : 1;
-    items.forEach((n, k) => {
-      const col = k % cols;
-      const row = Math.floor(k / cols);
-      const rows = Math.ceil(items.length / cols);
-      nodes.push({
-        ...n,
-        x: ox + (col - (cols - 1) / 2) * 132,
-        y: oy + (row - (rows - 1) / 2) * 26,
-      });
+    const title = g.categories[cat] || cat;
+    let colW = textWidth(title);
+    for (const n of items) colW = Math.max(colW, textWidth(n.term));
+    colW += 36;
+    columns.push({ title, x, color: COLORS[cat] || '#333' });
+    items.forEach((n, i) => {
+      nodes.push({ ...n, x: x + 8, y: 46 + i * rowH });
     });
-  });
+    bottom = Math.max(bottom, 46 + items.length * rowH + 20);
+    x += colW;
+  }
   const index = new Map(nodes.map((n) => [n.id, n]));
   edges = g.edges.map((e) => ({ ...e, a: index.get(e.from), b: index.get(e.to) })).filter((e) => e.a && e.b);
+  svg.setAttribute('width', String(x + 12));
+  svg.setAttribute('height', String(Math.max(bottom, size().h)));
 }
 
 function draw() {
   const ns = 'http://www.w3.org/2000/svg';
   while (svg.firstChild) svg.removeChild(svg.firstChild);
+  for (const column of columns) {
+    svg.appendChild(el('text', {
+      x: column.x,
+      y: 22,
+      class: 'column-title',
+      fill: column.color,
+    }, column.title));
+  }
   for (const e of edges) {
     svg.appendChild(el('line', {
       x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, class: 'edge',
@@ -112,11 +127,21 @@ function draw() {
       stroke: n.id === selected ? '#1b1914' : '#fffdf8',
       'stroke-width': n.id === selected ? 2 : 1.5,
     }));
-    g.appendChild(el('text', {
-      x: n.x + 12,
+    const label = el('text', {
+      x: n.x + 14,
       y: n.y + 4,
       class: 'node-label',
-    }, n.term));
+    }, n.term);
+    g.appendChild(label);
+    const box = label.getBBox();
+    const bg = el('rect', {
+      x: box.x - 3,
+      y: box.y - 1,
+      width: box.width + 6,
+      height: box.height + 2,
+      fill: '#fff',
+    });
+    g.insertBefore(bg, label);
     svg.appendChild(g);
   }
 }
