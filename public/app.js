@@ -175,6 +175,18 @@ function draw() {
     }));
   }
   if (selected) {
+    const defs = document.createElementNS(ns, 'defs');
+    const marker = document.createElementNS(ns, 'marker');
+    marker.setAttribute('id', 'arrow');
+    marker.setAttribute('viewBox', '0 0 10 10');
+    marker.setAttribute('refX', '9');
+    marker.setAttribute('refY', '5');
+    marker.setAttribute('markerWidth', '7');
+    marker.setAttribute('markerHeight', '7');
+    marker.setAttribute('orient', 'auto');
+    marker.appendChild(el('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#222' }));
+    defs.appendChild(marker);
+    svg.appendChild(defs);
     const rels = edges
       .filter((e) => e.from === selected || e.to === selected)
       .sort((p, q) => Math.abs(p.a.y - p.b.y) - Math.abs(q.a.y - q.b.y));
@@ -194,8 +206,8 @@ function draw() {
       const d = 'M ' + x1 + ' ' + e.a.y
         + ' L ' + gutter + ' ' + e.a.y
         + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + gutter + ' ' + e.b.y
-        + ' L ' + x2 + ' ' + e.b.y;
-      svg.appendChild(el('path', { d, class: 'rel' }));
+        + ' L ' + (x2 + 2) + ' ' + e.b.y;
+      svg.appendChild(el('path', { d, class: 'rel', 'marker-end': 'url(#arrow)' }));
       const label = el('text', {
         x: right + 6,
         y: (e.a.y + e.b.y) / 2 + 4,
