@@ -19,6 +19,7 @@ let nodes = [];
 let edges = [];
 let branches = [];
 let selected = null;
+let laneX = 0;
 
 function el(name, attrs, text) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -122,7 +123,8 @@ function layout(g) {
   });
   edges = g.edges.map((e) => ({ ...e, a: index.get(e.from), b: index.get(e.to) })).filter((e) => e.a && e.b);
   const widest = Math.max(...nodes.filter((n) => n.kind === 'term').map((n) => textWidth(n.term)), 80);
-  svg.setAttribute('width', String(termX + widest + 280));
+  laneX = termX + 16 + widest;
+  svg.setAttribute('width', String(laneX + 420));
   svg.setAttribute('height', String(Math.max(y + 12, size().h)));
 }
 
@@ -160,8 +162,11 @@ function draw() {
     rels.forEach((e, i) => {
       const x1 = e.a.x + 16 + (e.a.labelW || 0);
       const x2 = e.b.x + 16 + (e.b.labelW || 0);
-      const right = Math.max(x1, x2) + 26 + i * 14;
-      const d = 'M ' + x1 + ' ' + e.a.y + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + x2 + ' ' + e.b.y;
+      const right = laneX + 36 + i * 18;
+      const d = 'M ' + x1 + ' ' + e.a.y
+        + ' L ' + laneX + ' ' + e.a.y
+        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + laneX + ' ' + e.b.y
+        + ' L ' + x2 + ' ' + e.b.y;
       svg.appendChild(el('path', { d, class: 'rel' }));
       const label = el('text', {
         x: right + 6,
