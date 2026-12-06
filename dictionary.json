@@ -330,6 +330,95 @@
       "sources": [
         {"title": "FastAPI Documentation. Dependencies", "url": "https://fastapi.tiangolo.com/tutorial/dependencies/"}
       ]
+    },
+    {
+      "id": "DAPHNE",
+      "term": "Daphne",
+      "category": "framework",
+      "definition": "ASGI-сервер проекта Django Channels. Вместе с Uvicorn и Hypercorn входит в сравнение серверов для FastAPI: реализация протокола одна, а пропускная способность и расход памяти различаются. Для типичного FastAPI-сервиса Daphne реже оказывается быстрее Uvicorn.",
+      "sources": [
+        {"title": "Daphne. Django Channels", "url": "https://github.com/django/daphne"},
+        {"title": "Novikau A. Evaluative Comparison of ASGI Web Servers // IJSEA. 2024. Vol. 13, Iss. 3", "url": "https://ijsea.com/archive/volume13/issue3/IJSEA13031007.pdf"}
+      ]
+    },
+    {
+      "id": "SQLMODEL",
+      "term": "SQLModel",
+      "category": "framework",
+      "definition": "Библиотека поверх SQLAlchemy и Pydantic для описания таблиц и схем запроса одним классом. Асинхронный доступ к базе при этом остаётся задачей драйвера: SQLModel не снимает блокировку цикла событий, если под ним синхронный движок.",
+      "sources": [
+        {"title": "SQLModel Documentation", "url": "https://sqlmodel.tiangolo.com/"}
+      ]
+    },
+    {
+      "id": "ORM",
+      "term": "ORM",
+      "aliases": ["OBJECT RELATIONAL MAPPING"],
+      "category": "framework",
+      "definition": "Object-relational mapping — слой, который переводит строки базы в объекты Python. В FastAPI это обычно SQLAlchemy. ORM добавляет накладные расходы на сборку объектов, но не заменяет драйвер: асинхронность определяется строкой подключения, например postgresql+asyncpg.",
+      "sources": [
+        {"title": "SQLAlchemy 2.0 Documentation. AsyncIO", "url": "https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html"}
+      ]
+    },
+    {
+      "id": "PYDANTIC",
+      "term": "Pydantic",
+      "aliases": ["СЕРИАЛИЗАЦИЯ", "SERIALIZATION"],
+      "category": "framework",
+      "definition": "Библиотека проверки и сериализации данных, на которой FastAPI строит тела запросов и ответов. При больших JSON проверка схемы занимает заметную долю времени ответа и не зависит от того, синхронный драйвер или асинхронный. Её учитывают отдельно, чтобы не приписать эту задержку базе.",
+      "sources": [
+        {"title": "Pydantic Documentation", "url": "https://docs.pydantic.dev/latest/"}
+      ]
+    },
+    {
+      "id": "DB-API",
+      "term": "DB-API",
+      "aliases": ["PEP 249", "PEP249"],
+      "category": "architecture",
+      "definition": "PEP 249 — общий синхронный интерфейс драйверов Python: connect, cursor, execute, fetch. psycopg2, mysqlclient и sqlite3 ему следуют и блокируют вызвавший поток до ответа базы. Асинхронные драйверы этот контракт не соблюдают, поэтому их нельзя подставить в код, написанный под DB-API, без обёртки.",
+      "sources": [
+        {"title": "PEP 249 – Python Database API Specification v2.0", "url": "https://peps.python.org/pep-0249/"}
+      ]
+    },
+    {
+      "id": "LIBPQ",
+      "term": "libpq",
+      "category": "architecture",
+      "definition": "Клиентская библиотека PostgreSQL на C. psycopg2 вызывает её синхронно. asyncpg протокол PostgreSQL реализует сам и libpq не использует, поэтому не ждёт ответа внутри цикла событий и меньше копирует данные между C и Python.",
+      "sources": [
+        {"title": "PostgreSQL Documentation. libpq", "url": "https://www.postgresql.org/docs/current/libpq.html"},
+        {"title": "asyncpg documentation", "url": "https://magicstack.github.io/asyncpg/current/"}
+      ]
+    },
+    {
+      "id": "PGBOUNCER",
+      "term": "PgBouncer",
+      "aliases": ["PG BOUNCER"],
+      "category": "architecture",
+      "definition": "Внешний пул соединений PostgreSQL. Стоит между приложением и сервером базы и ограничивает число настоящих сессий. Для asyncpg важен режим пула: transaction pooling несовместим с подготовленными запросами, которые asyncpg держит на соединении, и их приходится отключать.",
+      "sources": [
+        {"title": "PgBouncer documentation", "url": "https://www.pgbouncer.org/"}
+      ]
+    },
+    {
+      "id": "PERCENTILE",
+      "term": "Процентиль",
+      "aliases": ["P50", "P95", "P99", "PERCENTILE"],
+      "category": "metric",
+      "definition": "Значение, ниже которого укладывается заданная доля наблюдений. p50 — типичный ответ, p95 и p99 — медленный хвост. Для сравнения драйверов хвост важнее среднего: блокировка цикла событий и ожидание свободного соединения из пула проявляются именно в p95 и p99.",
+      "sources": [
+        {"title": "Gregg B. Systems Performance: Enterprise and the Cloud. 2nd ed. Pearson, 2020", "url": "https://www.brendangregg.com/sysperfbook.html"}
+      ]
+    },
+    {
+      "id": "TO-THREAD",
+      "term": "Вынос в поток",
+      "aliases": ["RUN IN EXECUTOR", "TO THREAD", "ASYNCIO TO THREAD"],
+      "category": "runtime",
+      "definition": "Запуск блокирующей функции в отдельном потоке через asyncio.to_thread, чтобы цикл событий продолжал принимать запросы. Так aiosqlite прячет синхронный sqlite3. Для PostgreSQL и MySQL это запасной путь: поток всё равно занят на время запроса, и при сотнях соединений потоков становится больше, чем при нативном асинхронном драйвере.",
+      "sources": [
+        {"title": "Python documentation. asyncio.to_thread", "url": "https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread"}
+      ]
     }
   ],
   "edges": [
@@ -375,6 +464,22 @@
     {"from": "MICROSERVICE", "to": "FASTAPI", "label": "часто строится на"},
     {"from": "HORIZONTAL-SCALING", "to": "THROUGHPUT", "label": "наращивает"},
     {"from": "FASTAPI", "to": "ASYNCPG", "label": "предпочтителен с"},
-    {"from": "IO-BOUND", "to": "ASYNCPG", "label": "раскрывает"}
+    {"from": "IO-BOUND", "to": "ASYNCPG", "label": "раскрывает"},
+    {"from": "ASGI", "to": "DAPHNE", "label": "реализация"},
+    {"from": "SQLMODEL", "to": "SQLALCHEMY", "label": "построен на"},
+    {"from": "SQLMODEL", "to": "PYDANTIC", "label": "построен на"},
+    {"from": "FASTAPI", "to": "PYDANTIC", "label": "проверяет данные через"},
+    {"from": "ORM", "to": "SQLALCHEMY", "label": "в проекте это"},
+    {"from": "PYDANTIC", "to": "LATENCY", "label": "добавляет к"},
+    {"from": "DB-API", "to": "PSYCOPG2", "label": "контракт для"},
+    {"from": "DB-API", "to": "BLOCKING-IO", "label": "подразумевает"},
+    {"from": "PSYCOPG2", "to": "LIBPQ", "label": "вызывает"},
+    {"from": "ASYNCPG", "to": "LIBPQ", "label": "обходится без"},
+    {"from": "PGBOUNCER", "to": "CONNECTION-POOL", "label": "внешний аналог"},
+    {"from": "PGBOUNCER", "to": "PREPARED-STATEMENT", "label": "конфликтует с"},
+    {"from": "PERCENTILE", "to": "LATENCY", "label": "описывает хвост"},
+    {"from": "LOCUST", "to": "PERCENTILE", "label": "считает"},
+    {"from": "TO-THREAD", "to": "BLOCKING-IO", "label": "прячет"},
+    {"from": "AIOSQLITE", "to": "TO-THREAD", "label": "использует"}
   ]
 }
