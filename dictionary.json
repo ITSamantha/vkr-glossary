@@ -8,7 +8,7 @@
       "definition": "Высокопроизводительный микрофреймворк Python для серверных API. Изначально спроектирован под асинхронную обработку запросов и синтаксис async/await, поэтому сохраняет неблокирующий характер только если доступ к базе данных тоже идёт через асинхронный драйвер. При синхронном драйвере цикл событий блокируется, и преимущество фреймворка пропадает.",
       "sources": [
         {"title": "FastAPI Documentation", "url": "https://fastapi.tiangolo.com"},
-        {"title": "Урвачев П. М., Мугдусян А. Е. FastAPI. Современный высокопроизводительный микрофреймворк // Интернаука. 2022. № 13 (236)", "url": "https://internauka.org"}
+        {"title": "Урвачев П. М., Мугдусян А. Е. FastAPI. Современный высокопроизводительный микрофреймворк // Интернаука. 2022. № 13 (236)", "url": "https://scholar.google.com/scholar?q=%D0%A3%D1%80%D0%B2%D0%B0%D1%87%D0%B5%D0%B2+%D0%9C%D1%83%D0%B3%D0%B4%D1%83%D1%81%D1%8F%D0%BD+FastAPI"}
       ]
     },
     {
@@ -17,7 +17,7 @@
       "category": "framework",
       "definition": "Asynchronous Server Gateway Interface — интерфейс между асинхронным Python-приложением и веб-сервером. Через ASGI FastAPI обслуживает много соединений без отдельного потока на каждый запрос. Выбор сервера (Uvicorn, Hypercorn, Daphne) сам влияет на пропускную способность и потребление памяти.",
       "sources": [
-        {"title": "Novikau A. Evaluative Comparison of ASGI Web Servers // IJSEA. 2024. Vol. 13, Iss. 3", "url": "https://ijsea.com"}
+        {"title": "Novikau A. Evaluative Comparison of ASGI Web Servers // IJSEA. 2024. Vol. 13, Iss. 3", "url": "https://ijsea.com/archive/volume13/issue3/IJSEA13031007.pdf"}
       ]
     },
     {
@@ -26,7 +26,7 @@
       "category": "framework",
       "definition": "ASGI-сервер на базе uvloop и httptools, типичная среда запуска FastAPI. В сравнительных обзорах ASGI-серверов его оценивают по числу запросов в секунду и потреблению оперативной памяти вместе с Hypercorn и Daphne.",
       "sources": [
-        {"title": "Novikau A. Evaluative Comparison of ASGI Web Servers: A Systematic Review. 2024", "url": "https://ijsea.com"}
+        {"title": "Novikau A. Evaluative Comparison of ASGI Web Servers: A Systematic Review. 2024", "url": "https://ijsea.com/archive/volume13/issue3/IJSEA13031007.pdf"}
       ]
     },
     {
@@ -55,7 +55,7 @@
       "category": "runtime",
       "definition": "Центральный диспетчер asyncio: ставит задачи в очередь, вызывает коллбеки и кооперативно переключает контекст между асинхронными операциями. Он чувствителен к блокирующим вызовам. Синхронный драйвер внутри async-эндпоинта останавливает весь цикл на время запроса к СУБД, и сервер перестаёт принимать остальные соединения.",
       "sources": [
-        {"title": "Pestka C., Paradies M., Pohl M. Asynchronous I/O — With Great Power Comes Great Responsibility // IEEE ICSA. 2024", "url": "https://ieeexplore.ieee.org"}
+        {"title": "Pestka C., Paradies M., Pohl M. Asynchronous I/O — With Great Power Comes Great Responsibility // IEEE ICSA. 2024", "url": "https://scholar.google.com/scholar?q=Pestka+Paradies+Pohl+Asynchronous+I%2FO+Great+Power"}
       ]
     },
     {
@@ -85,7 +85,7 @@
       "category": "runtime",
       "definition": "Режим, в котором поток не ждёт завершения сетевой или дисковой операции, а обрабатывает другие готовые задачи. Для веб-приложений с преобладанием обращений к СУБД это основной источник роста пропускной способности: процессор не простаивает, пока база отвечает.",
       "sources": [
-        {"title": "Макаров И. С. и др. Влияние асинхронных и многопоточных моделей обработки запросов // Программные системы и вычислительные методы. 2025", "url": "https://www.elibrary.ru"}
+        {"title": "Макаров И. С. и др. Влияние асинхронных и многопоточных моделей обработки запросов // Программные системы и вычислительные методы. 2025", "url": "https://scholar.google.com/scholar?q=%D0%9C%D0%B0%D0%BA%D0%B0%D1%80%D0%BE%D0%B2+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D1%8B%D1%85+%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%D0%BF%D0%BE%D1%82%D0%BE%D1%87%D0%BD%D1%8B%D1%85+%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9"}
       ]
     },
     {
@@ -95,7 +95,7 @@
       "category": "runtime",
       "definition": "Вызов, который занимает поток до завершения операции. В синхронной модели каждый запрос держит поток на время ответа СУБД. В асинхронном FastAPI такой вызов внутри цикла событий останавливает обработку всех остальных запросов.",
       "sources": [
-        {"title": "Kokalko M. Using asynchronous programming in Python to improve application performance // The American Journal of Engineering and Technology. 2024. Vol. 6, No. 12", "url": "https://theamericanjournals.com"}
+        {"title": "Kokalko M. Using asynchronous programming in Python to improve application performance // The American Journal of Engineering and Technology. 2024. Vol. 6, No. 12", "url": "https://scholar.google.com/scholar?q=Kokalko+Using+asynchronous+programming+in+Python+to+improve+application+performance"}
       ]
     },
     {
@@ -105,7 +105,7 @@
       "category": "architecture",
       "definition": "Профиль, в котором время уходит на ожидание внешних ресурсов, а не на вычисления. Для FastAPI с базой данных это типичный случай, и здесь асинхронные драйверы дают наибольший прирост. При CPU-bound задачах выигрыш асинхронности меньше, и уместнее процессы или потоки.",
       "sources": [
-        {"title": "Токторбаев А. М., Карабаев С. Э., Токтомуратова Ж. Э. Сравнительный анализ методов асинхронного и многопоточного программирования в Python // Вестник прикладной информатики. 2022. № 4", "url": "https://www.elibrary.ru"}
+        {"title": "Токторбаев А. М., Карабаев С. Э., Токтомуратова Ж. Э. Сравнительный анализ методов асинхронного и многопоточного программирования в Python // Вестник прикладной информатики. 2022. № 4", "url": "https://scholar.google.com/scholar?q=%D0%A2%D0%BE%D0%BA%D1%82%D0%BE%D1%80%D0%B1%D0%B0%D0%B5%D0%B2+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE+%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%D0%BF%D0%BE%D1%82%D0%BE%D1%87%D0%BD%D0%BE%D0%B3%D0%BE+Python"}
       ]
     },
     {
@@ -115,7 +115,7 @@
       "category": "architecture",
       "definition": "Профиль, в котором узкое место — вычисления на процессоре. Многопоточность и многопроцессность здесь полезнее цикла событий: корутины не выполняют код параллельно на нескольких ядрах. Смешивать тяжёлые вычисления с циклом событий FastAPI нельзя без выноса в отдельный пул.",
       "sources": [
-        {"title": "Синицын Р. Д. Перспективы роста производительности параллельных вычислений в Python // Электронные библиотеки. 2025. Т. 28, вып. 2", "url": "https://elbib.ru"}
+        {"title": "Синицын Р. Д. Перспективы роста производительности параллельных вычислений в Python // Электронные библиотеки. 2025. Т. 28, вып. 2", "url": "https://rdl-journal.ru/article/view/899"}
       ]
     },
     {
@@ -178,7 +178,7 @@
       "category": "driver-sync",
       "definition": "Синхронный клиент MySQL на чистом Python, без C-расширений. aiomysql устроен как его копия с заменой блокирующих вызовов на await, поэтому наследует более дорогую разборку протокола по сравнению с Cython-драйверами.",
       "sources": [
-        {"title": "PyMySQL documentation", "url": "https://pymysql.readthedocs.io/"}
+        {"title": "PyMySQL documentation", "url": "https://pymysql.readthedocs.io/en/latest/"}
       ]
     },
     {
@@ -189,7 +189,7 @@
       "definition": "Библиотека для работы с реляционными базами и ORM. Асинхронный режим подключает драйверы строками postgresql+asyncpg, mysql+aiomysql и sqlite+aiosqlite. ORM не заменяет выбор драйвера: слой объектов добавляет свои затраты, что отдельно отмечено на выборках больших объёмов через SQLModel.",
       "sources": [
         {"title": "SQLAlchemy 2.0 Documentation", "url": "https://docs.sqlalchemy.org/en/20/"},
-        {"title": "Bednarz B., Miłosz M. Benchmarking the performance of Python web frameworks // Journal of Computer Sciences Institute. 2025. Vol. 36", "url": "https://ph.pollub.pl/index.php/jcsi"}
+        {"title": "Bednarz B., Miłosz M. Benchmarking the performance of Python web frameworks // Journal of Computer Sciences Institute. 2025. Vol. 36", "url": "https://ph.pollub.pl/index.php/jcsi/article/view/7738"}
       ]
     },
     {
@@ -199,7 +199,7 @@
       "category": "architecture",
       "definition": "Набор уже открытых соединений с СУБД, которые запрос берёт и возвращает, не устанавливая соединение заново. У asyncpg это asyncpg.pool.Pool, у aiomysql — create_pool с minsize и maxsize. У aiosqlite и sqlite3 пула нет. Слишком большой пул исчерпывает ресурсы базы, слишком маленький выстраивает очередь и растит латентность.",
       "sources": [
-        {"title": "Improving performance of web application approaches using connection pooling // IEEE ICIIECS. 2017", "url": "https://ieeexplore.ieee.org"}
+        {"title": "Improving performance of web application approaches using connection pooling // IEEE ICIIECS. 2017", "url": "https://scholar.google.com/scholar?q=Improving+performance+of+web+application+approaches+using+connection+pooling"}
       ]
     },
     {
@@ -249,7 +249,7 @@
       "definition": "Время от отправки запроса клиентом до получения ответа. В исследовании её смотрят по процентилям p50, p95 и p99 при 10, 50, 100 и 500 одновременных пользователях, а не по среднему: среднее прячет редкие медленные запросы, которые возникают при исчерпании пула.",
       "sources": [
         {"title": "Gregg B. Systems Performance: Enterprise and the Cloud. 2nd ed. Pearson, 2020", "url": "https://www.brendangregg.com/sysperfbook.html"},
-        {"title": "Пантюк П. А. Профилирование асинхронного FastAPI-приложения // Информационные технологии. 2024. № 3", "url": "https://www.elibrary.ru"}
+        {"title": "Пантюк П. А. Профилирование асинхронного FastAPI-приложения // Информационные технологии. 2024. № 3", "url": "https://scholar.google.com/scholar?q=%D0%9F%D0%B0%D0%BD%D1%82%D1%8E%D0%BA+%D0%9F%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE+FastAPI"}
       ]
     },
     {
@@ -259,7 +259,7 @@
       "category": "metric",
       "definition": "Число успешно обработанных запросов в секунду (RPS). Ошибочные ответы из-за таймаута или исчерпания пула в RPS не входят и считаются отдельно как показатель надёжности. Выигрыш асинхронных драйверов над синхронными виден прежде всего при росте конкурентности.",
       "sources": [
-        {"title": "Bednarz B., Miłosz M. Benchmarking the performance of Python web frameworks. 2025", "url": "https://ph.pollub.pl/index.php/jcsi"}
+        {"title": "Bednarz B., Miłosz M. Benchmarking the performance of Python web frameworks. 2025", "url": "https://ph.pollub.pl/index.php/jcsi/article/view/7738"}
       ]
     },
     {
@@ -279,7 +279,7 @@
       "category": "metric",
       "definition": "Состояние, когда свободных соединений в пуле нет и запрос ждёт дольше лимита. Измеряется временем ожидания соединения и долей запросов, завершившихся этой ошибкой. Для aiosqlite показатель неприменим: пула нет. Рост ожидания означает слишком маленький пул или долгие транзакции.",
       "sources": [
-        {"title": "Пантюк П. А. Профилирование асинхронного FastAPI-приложения. 2024", "url": "https://www.elibrary.ru"}
+        {"title": "Пантюк П. А. Профилирование асинхронного FastAPI-приложения. 2024", "url": "https://scholar.google.com/scholar?q=%D0%9F%D0%B0%D0%BD%D1%82%D1%8E%D0%BA+%D0%9F%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE+FastAPI"}
       ]
     },
     {
@@ -298,7 +298,7 @@
       "category": "method",
       "definition": "Измерение времени отклика, пропускной способности и состояния цикла событий на работающем приложении. Нужно, чтобы отличить блокирующий вызов внутри цикла от медленного SQL и от утечки соединений, которая видна только на прогоне 30–60 минут.",
       "sources": [
-        {"title": "Пантюк П. А. Профилирование асинхронного FastAPI-приложения // Информационные технологии. 2024. № 3", "url": "https://www.elibrary.ru"}
+        {"title": "Пантюк П. А. Профилирование асинхронного FastAPI-приложения // Информационные технологии. 2024. № 3", "url": "https://scholar.google.com/scholar?q=%D0%9F%D0%B0%D0%BD%D1%82%D1%8E%D0%BA+%D0%9F%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE+FastAPI"}
       ]
     },
     {
@@ -308,7 +308,7 @@
       "category": "architecture",
       "definition": "Разбиение системы на независимые сервисы со своими API. Задержка доступа к СУБД здесь складывается по цепочке вызовов, поэтому выбор драйвера влияет не на один процесс, а на весь путь запроса. FastAPI в таких системах используют вместе с асинхронными драйверами реляционных и NoSQL баз.",
       "sources": [
-        {"title": "Tragura S. J. C. Building Python Microservices with FastAPI. Packt, 2022", "url": "https://www.packtpub.com/en-us/product/building-python-microservices-with-fastapi-9781803245964"},
+        {"title": "Tragura S. J. C. Building Python Microservices with FastAPI. Packt, 2022", "url": "https://www.packtpub.com/en-us/product/building-python-microservices-with-fastapi/9781803245964"},
         {"title": "Kleppmann M. Designing Data-Intensive Applications. O'Reilly, 2017", "url": "https://dataintensive.net"}
       ]
     },

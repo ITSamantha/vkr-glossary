@@ -89,6 +89,7 @@ function layout(g) {
     category: 'framework',
     x: rootX,
     y: Math.max(40, y / 2),
+    labelW: textWidth('Тема ВКР'),
   }];
   branches = [];
   for (const block of blocks) {
@@ -100,6 +101,7 @@ function layout(g) {
       category: block.cat,
       x: catX,
       y: block.y + block.h / 2 - 8,
+      labelW: textWidth(g.categories[block.cat] || block.cat),
     });
     branches.push({ from: 'ROOT', to: catId, category: block.cat });
     block.items.forEach((n, i) => {
@@ -125,10 +127,11 @@ function layout(g) {
 }
 
 function curve(a, b) {
-  const x1 = a.x + 6;
-  const x2 = b.x - 6;
-  const c = (x1 + x2) / 2;
-  return 'M ' + x1 + ' ' + a.y + ' C ' + c + ' ' + a.y + ', ' + c + ' ' + b.y + ', ' + x2 + ' ' + b.y;
+  const x1 = a.x + 16 + (a.labelW || 0);
+  const x2 = b.x - 10;
+  const c1 = x1 + Math.max(36, (x2 - x1) * 0.45);
+  const c2 = x2 - Math.max(36, (x2 - x1) * 0.45);
+  return 'M ' + x1 + ' ' + a.y + ' C ' + c1 + ' ' + a.y + ', ' + c2 + ' ' + b.y + ', ' + x2 + ' ' + b.y;
 }
 
 function draw() {
