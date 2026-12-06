@@ -52,77 +52,39 @@ async function boot() {
   layout(g);
   renderList('');
   draw();
-  requestAnimationFrame(tick);
 }
 
 function layout(g) {
   const { w, h } = size();
   const cats = Object.keys(g.categories);
-  const anchors = {};
+  const byCat = new Map();
+  for (const n of g.nodes) {
+    if (!byCat.has(n.category)) byCat.set(n.category, []);
+    byCat.get(n.category).push(n);
+  }
+  const cx = w / 2;
+  const cy = h / 2 + 8;
+  const radius = Math.min(w, h) * 0.33;
+  nodes = [];
   cats.forEach((cat, i) => {
-    const a = (-Math.PI / 2) + (i / cats.length) * Math.PI * 2;
-    anchors[cat] = { x: w / 2 + Math.cos(a) * Math.min(w, h) * 0.28, y: h / 2 + Math.sin(a) * Math.min(w, h) * 0.28 };
-  });
-  nodes = g.nodes.map((n, i) => {
-    const anchor = anchors[n.category];
-    const j = (i % 5) - 2;
-    return {
-      ...n,
-      x: anchor.x + j * 18,
-      y: anchor.y + ((i % 3) - 1) * 16,
-      vx: 0,
-      vy: 0,
-      anchor,
-    };
+    const items = byCat.get(cat) || [];
+    const angle = -Math.PI / 2 + (i / cats.length) * Math.PI * 2;
+    const ox = cx + Math.cos(angle) * radius;
+    const oy = cy + Math.sin(angle) * radius * 0.86;
+    const cols = items.length > 4 ? 2 : 1;
+    items.forEach((n, k) => {
+      const col = k % cols;
+      const row = Math.floor(k / cols);
+      const rows = Math.ceil(items.length / cols);
+      nodes.push({
+        ...n,
+        x: ox + (col - (cols - 1) / 2) * 132,
+        y: oy + (row - (rows - 1) / 2) * 26,
+      });
+    });
   });
   const index = new Map(nodes.map((n) => [n.id, n]));
   edges = g.edges.map((e) => ({ ...e, a: index.get(e.from), b: index.get(e.to) })).filter((e) => e.a && e.b);
-}
-
-function tick() {
-  const { w, h } = size();
-  for (let step = 0; step < 2; step += 1) {
-    for (const n of nodes) {
-      if (n === drag) continue;
-      n.vx += (n.anchor.x - n.x) * 0.008;
-      n.vy += (n.anchor.y - n.y) * 0.008;
-      n.vx += (w / 2 - n.x) * 0.0004;
-      n.vy += (h / 2 - n.y) * 0.0004;
-    }
-    for (let i = 0; i < nodes.length; i += 1) {
-      for (let j = i + 1; j < nodes.length; j += 1) {
-        let dx = nodes[j].x - nodes[i].x;
-        let dy = nodes[j].y - nodes[i].y;
-        let d2 = dx * dx + dy * dy || 0.01;
-        if (d2 < 14000) {
-          const f = 420 / d2;
-          dx *= f;
-          dy *= f;
-          nodes[i].vx -= dx;
-          nodes[i].vy -= dy;
-          nodes[j].vx += dx;
-          nodes[j].vy += dy;
-        }
-      }
-    }
-    for (const e of edges) {
-      const dx = e.b.x - e.a.x;
-      const dy = e.b.y - e.a.y;
-      e.a.vx += dx * 0.0015;
-      e.a.vy += dy * 0.0015;
-      e.b.vx -= dx * 0.0015;
-      e.b.vy -= dy * 0.0015;
-    }
-    for (const n of nodes) {
-      if (n === drag) continue;
-      n.vx *= 0.78;
-      n.vy *= 0.78;
-      n.x = Math.max(70, Math.min(w - 70, n.x + n.vx));
-      n.y = Math.max(36, Math.min(h - 28, n.y + n.vy));
-    }
-  }
-  draw();
-  requestAnimationFrame(tick);
 }
 
 function draw() {
@@ -232,6 +194,7 @@ function openTerm(id) {
   api.href = '/' + encodeURIComponent(term.id);
   api.textContent = '/' + term.id;
   renderList(q.value);
+  draw();
 }
 
 svg.addEventListener('pointerdown', (event) => {
@@ -245,11 +208,14 @@ svg.addEventListener('pointermove', (event) => {
   const rect = svg.getBoundingClientRect();
   drag.x = event.clientX - rect.left;
   drag.y = event.clientY - rect.top;
+  draw();
 });
 svg.addEventListener('pointerup', (event) => {
+  const moved = drag;
   const g = event.target.closest('g');
-  if (g && drag && g.dataset.id === drag.id) openTerm(drag.id);
   drag = null;
+  if (g && moved && g.dataset.id === moved.id) openTerm(moved.id);
+  else draw();
 });
 
 q.addEventListener('input', () => renderList(q.value));
@@ -257,7 +223,12 @@ document.getElementById('close').addEventListener('click', () => {
   card.hidden = true;
   selected = null;
   renderList(q.value);
+  draw();
 });
-window.addEventListener('resize', () => { if (graph) layout(graph); });
+window.addEventListener('resize', () => {
+  if (!graph) return;
+  layout(graph);
+  draw();
+});
 
 boot();

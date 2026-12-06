@@ -5,23 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Глоссарий ВКР · асинхронные драйверы FastAPI</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,460;7..72,680&family=Manrope:wght@420;560;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="top">
-    <div class="brand">
-      <span class="mark" aria-hidden="true"></span>
-      <div>
-        <p class="kicker">Университет ИТМО · ПИиКТ · глоссарий ВКР</p>
-        <h1>Асинхронные драйверы и производительность FastAPI</h1>
-      </div>
+    <div>
+      <p class="kicker">ИТМО, ПИиКТ. Глоссарий ВКР</p>
+      <h1>Асинхронные драйверы и производительность FastAPI</h1>
     </div>
     <form class="search" role="search">
       <label class="sr" for="q">Поиск термина</label>
-      <input id="q" type="search" placeholder="Термин, драйвер или метрика" autocomplete="off" />
+      <input id="q" type="search" placeholder="Поиск" autocomplete="off" />
     </form>
   </header>
 
@@ -33,7 +27,7 @@
         <div class="legend" id="legend"></div>
       </div>
       <svg id="map" role="img" aria-label="Семантический граф терминов"></svg>
-      <p class="hint">Тяните узлы. Щелчок открывает определение и источники.</p>
+      <p class="hint">Щелчок по узлу открывает определение и источники. Узел можно перетащить.</p>
     </main>
   </div>
 
