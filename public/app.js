@@ -86,7 +86,7 @@ function layout(g) {
     if (!byCat.has(n.category)) byCat.set(n.category, []);
     byCat.get(n.category).push(n);
   }
-  const row = 30;
+  const row = 36;
   const gap = 18;
   let y = 28;
   const blocks = cats.map((cat) => {
@@ -143,7 +143,7 @@ function layout(g) {
   edges = g.edges.map((e) => ({ ...e, a: index.get(e.from), b: index.get(e.to) })).filter((e) => e.a && e.b);
   const widest = Math.max(...nodes.filter((n) => n.kind === 'term').map((n) => textWidth(n.term)), 80);
   laneX = termX + 16 + widest;
-  svg.setAttribute('width', String(laneX + 280));
+  svg.setAttribute('width', String(laneX + 360));
   svg.setAttribute('height', String(Math.max(y + 12, size().h)));
 }
 
@@ -181,10 +181,11 @@ function draw() {
     marker.setAttribute('viewBox', '0 0 10 10');
     marker.setAttribute('refX', '9');
     marker.setAttribute('refY', '5');
-    marker.setAttribute('markerWidth', '6');
-    marker.setAttribute('markerHeight', '6');
+    marker.setAttribute('markerWidth', '7');
+    marker.setAttribute('markerHeight', '7');
     marker.setAttribute('orient', 'auto');
-    marker.appendChild(el('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#222' }));
+    marker.setAttribute('markerUnits', 'userSpaceOnUse');
+    marker.appendChild(el('path', { d: 'M 1 1.2 L 9 5 L 1 8.8 z', fill: '#2c2c2c' }));
     defs.appendChild(marker);
     svg.appendChild(defs);
     const rels = edges
@@ -201,18 +202,16 @@ function draw() {
         gutter = Math.max(gutter, n.x + 16 + (n.labelW || 0));
       }
       const span = Math.abs(e.b.y - e.a.y);
-      const bulge = Math.min(88, Math.max(40, span * 0.2)) + i * 10;
-      const right = gutter + bulge;
-      const tip = x2 + 12;
-      const approach = Math.max(gutter, tip + 28);
+      const bow = Math.min(64, 26 + span * 0.08) + i * 16;
+      const right = gutter + bow;
+      const tip = x2 + 16;
       const d = 'M ' + x1 + ' ' + e.a.y
-        + ' L ' + gutter + ' ' + e.a.y
-        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + approach + ' ' + e.b.y
-        + ' L ' + tip + ' ' + e.b.y;
+        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + tip + ' ' + e.b.y;
       svg.appendChild(el('path', { d, class: 'rel', 'marker-end': 'url(#arrow)' }));
+      const midY = (e.a.y + e.b.y) / 2;
       const label = el('text', {
-        x: x2,
-        y: e.b.y - 7,
+        x: right + 8,
+        y: midY + 4,
         class: 'edge-label',
       }, e.label);
       svg.appendChild(label);

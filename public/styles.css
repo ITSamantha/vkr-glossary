@@ -104,10 +104,10 @@ h1 { margin: 0; font-size: 18px; font-weight: 650; }
 
 .column-title { font-size: 12px; font-family: system-ui, sans-serif; }
 .node-label { font-size: 13px; fill: #222; pointer-events: none; font-family: system-ui, sans-serif; }
-.branch, .rel { fill: none; stroke-width: 1.25; }
-.branch { opacity: 0.55; }
-.rel { stroke: #222; stroke-width: 1.4; }
-.edge-label { font-size: 11px; fill: #333; pointer-events: none; font-family: system-ui, sans-serif; }
+.branch, .rel { fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.branch { opacity: 0.45; }
+.rel { stroke: #2c2c2c; stroke-width: 1.35; }
+.edge-label { font-size: 11px; fill: #3a3a3a; pointer-events: none; font-family: system-ui, sans-serif; }
 #map g { cursor: pointer; }
 
 .card {
