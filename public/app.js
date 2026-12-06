@@ -63,6 +63,22 @@ function textWidth(text) {
   return width;
 }
 
+function wrapWords(text, limit) {
+  const lines = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    const next = line ? line + ' ' + word : word;
+    if (line && next.length > limit) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 function layout(g) {
   const cats = Object.keys(g.categories);
   const byCat = new Map();
@@ -80,17 +96,20 @@ function layout(g) {
     return block;
   });
   const catLabel = Math.max(...cats.map((cat) => textWidth(g.categories[cat] || cat)));
+  const rootLines = wrapWords(g.topic, 28);
+  const rootLabel = Math.max(...rootLines.map((line) => textWidth(line)));
   const rootX = 16;
-  const catX = 200;
+  const catX = rootX + 28 + rootLabel + 48;
   const termX = catX + catLabel + 64;
   nodes = [{
     id: 'ROOT',
-    term: 'Тема ВКР',
+    term: g.topic,
+    lines: rootLines,
     kind: 'root',
     category: 'framework',
     x: rootX,
     y: Math.max(40, y / 2),
-    labelW: textWidth('Тема ВКР'),
+    labelW: rootLabel,
   }];
   branches = [];
   for (const block of blocks) {
@@ -200,10 +219,19 @@ function draw() {
     }));
     const label = el('text', {
       x: n.x + 12,
-      y: n.y + 4,
+      y: n.lines ? n.y - ((n.lines.length - 1) * 15) / 2 + 4 : n.y + 4,
       class: n.kind === 'term' ? 'node-label' : 'column-title',
-      fill: n.kind === 'term' ? '#222' : (COLORS[n.category] || '#222'),
-    }, n.term);
+      fill: n.kind === 'root' ? '#222' : (n.kind === 'term' ? '#222' : (COLORS[n.category] || '#222')),
+    }, n.lines ? '' : n.term);
+    if (n.lines) {
+      n.lines.forEach((line, i) => {
+        const span = document.createElementNS(ns, 'tspan');
+        span.setAttribute('x', String(n.x + 12));
+        span.setAttribute('dy', i === 0 ? '0' : '15');
+        span.textContent = line;
+        label.appendChild(span);
+      });
+    }
     g.appendChild(label);
     const box = label.getBBox();
     g.insertBefore(el('rect', {
