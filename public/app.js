@@ -201,17 +201,16 @@ function draw() {
         if (n.kind !== 'term' || n.y < top - 1 || n.y > bot + 1) continue;
         gutter = Math.max(gutter, n.x + 16 + (n.labelW || 0));
       }
-      const span = Math.abs(e.b.y - e.a.y);
-      const bow = Math.min(64, 26 + span * 0.08) + i * 16;
+      const bow = 32 + i * 18;
       const right = gutter + bow;
-      const tip = x2 + 16;
+      const tip = x2 + 14;
       const d = 'M ' + x1 + ' ' + e.a.y
-        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + tip + ' ' + e.b.y;
+        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + (gutter + 10) + ' ' + e.b.y
+        + ' L ' + tip + ' ' + e.b.y;
       svg.appendChild(el('path', { d, class: 'rel', 'marker-end': 'url(#arrow)' }));
-      const midY = (e.a.y + e.b.y) / 2;
       const label = el('text', {
-        x: right + 8,
-        y: midY + 4,
+        x: x2,
+        y: e.b.y - 11,
         class: 'edge-label',
       }, e.label);
       svg.appendChild(label);
