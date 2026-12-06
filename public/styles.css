@@ -85,20 +85,23 @@ h1 { margin: 0; font-size: 18px; font-weight: 650; }
 .term-btn:hover, .term-btn.active { background: #ececec; }
 .term-btn small { display: block; color: var(--muted); font-size: 12px; }
 
-.stage { position: relative; min-width: 0; }
+.stage { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .stage-bar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   align-items: flex-start;
-  padding: 10px 14px 0;
+  padding: 10px 14px 8px;
+  flex: none;
 }
 .stage-bar p { margin: 0; color: var(--muted); font-size: 13px; max-width: 420px; }
+.stage-bar p:empty { display: none; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: flex-end; }
 .legend span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .swatch { width: 8px; height: 8px; border-radius: 50%; }
 
-.map-wrap { height: calc(100% - 64px); overflow: auto; }
+.map-wrap { flex: 1; min-height: 0; overflow: auto; }
+.hint { flex: none; }
 #map { display: block; }
 .hint { margin: 0; padding: 0 14px 10px; color: var(--muted); font-size: 12px; }
 
