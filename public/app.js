@@ -112,6 +112,8 @@ function layout(g) {
     labelW: rootLabel,
   }];
   branches = [];
+  const widest = Math.max(...g.nodes.map((n) => textWidth(n.term)), 80);
+  const termRight = termX + widest;
   for (const block of blocks) {
     const catId = 'cat:' + block.cat;
     nodes.push({
@@ -125,12 +127,14 @@ function layout(g) {
     });
     branches.push({ from: 'ROOT', to: catId, category: block.cat });
     block.items.forEach((n, i) => {
+      const labelW = textWidth(n.term);
       nodes.push({
         ...n,
         kind: 'term',
         x: termX,
         y: block.y + i * row + 8,
-        labelW: textWidth(n.term),
+        labelW,
+        labelX: termRight - labelW,
       });
       branches.push({ from: catId, to: n.id, category: block.cat });
     });
@@ -141,9 +145,8 @@ function layout(g) {
     b.b = index.get(b.to);
   });
   edges = g.edges.map((e) => ({ ...e, a: index.get(e.from), b: index.get(e.to) })).filter((e) => e.a && e.b);
-  const widest = Math.max(...nodes.filter((n) => n.kind === 'term').map((n) => textWidth(n.term)), 80);
-  laneX = termX + 16 + widest;
-  svg.setAttribute('width', String(laneX + 360));
+  laneX = termRight;
+  svg.setAttribute('width', String(laneX + 200));
   svg.setAttribute('height', String(Math.max(y + 12, size().h)));
 }
 
@@ -192,25 +195,16 @@ function draw() {
       .filter((e) => e.from === selected || e.to === selected)
       .sort((p, q) => Math.abs(p.a.y - p.b.y) - Math.abs(q.a.y - q.b.y));
     rels.forEach((e, i) => {
-      const x1 = e.a.x + 16 + (e.a.labelW || 0);
-      const x2 = e.b.x + 16 + (e.b.labelW || 0);
-      const top = Math.min(e.a.y, e.b.y);
-      const bot = Math.max(e.a.y, e.b.y);
-      let gutter = Math.max(x1, x2);
-      for (const n of nodes) {
-        if (n.kind !== 'term' || n.y < top - 1 || n.y > bot + 1) continue;
-        gutter = Math.max(gutter, n.x + 16 + (n.labelW || 0));
-      }
-      const bow = 32 + i * 18;
-      const right = gutter + bow;
-      const tip = x2 + 14;
-      const d = 'M ' + x1 + ' ' + e.a.y
-        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + (gutter + 10) + ' ' + e.b.y
-        + ' L ' + tip + ' ' + e.b.y;
+      const edge = laneX;
+      const bow = 36 + i * 16;
+      const right = edge + bow;
+      const tip = edge + 14;
+      const d = 'M ' + edge + ' ' + e.a.y
+        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + tip + ' ' + e.b.y;
       svg.appendChild(el('path', { d, class: 'rel', 'marker-end': 'url(#arrow)' }));
       const label = el('text', {
-        x: x2,
-        y: e.b.y - 11,
+        x: edge + 4,
+        y: e.b.y - 12,
         class: 'edge-label',
       }, e.label);
       svg.appendChild(label);
@@ -239,7 +233,7 @@ function draw() {
       fill: n.kind === 'root' ? '#222' : (COLORS[n.category] || '#333'),
     }));
     const label = el('text', {
-      x: n.x + 12,
+      x: n.labelX != null ? n.labelX : n.x + 12,
       y: n.lines ? n.y - ((n.lines.length - 1) * 15) / 2 + 4 : n.y + 4,
       class: n.kind === 'term' ? 'node-label' : 'column-title',
       fill: n.kind === 'root' ? '#222' : (n.kind === 'term' ? '#222' : (COLORS[n.category] || '#222')),
@@ -247,7 +241,7 @@ function draw() {
     if (n.lines) {
       n.lines.forEach((line, i) => {
         const span = document.createElementNS(ns, 'tspan');
-        span.setAttribute('x', String(n.x + 12));
+        span.setAttribute('x', String(n.labelX != null ? n.labelX : n.x + 12));
         span.setAttribute('dy', i === 0 ? '0' : '15');
         span.textContent = line;
         label.appendChild(span);
@@ -310,7 +304,7 @@ function openTerm(id) {
   const node = nodes.find((n) => n.id === id);
   const wrap = document.querySelector('.map-wrap');
   if (node && wrap) {
-    const target = node.x + 16 + (node.labelW || 0) + 90 - wrap.clientWidth * 0.55;
+    const target = laneX + 90 - wrap.clientWidth * 0.55;
     wrap.scrollLeft = Math.max(0, target);
   }
   document.getElementById('card-cat').textContent = graph.categories[term.category] || term.category;
