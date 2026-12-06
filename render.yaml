@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: vkr-glossary
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /readyz
+    envVars:
+      - key: PORT
+        value: 8080
