@@ -1,370 +1,111 @@
-const COLORS = {
-  framework: '#1f6b4a',
-  runtime: '#234e86',
-  'driver-async': '#0f766e',
-  'driver-sync': '#9a3e2f',
-  architecture: '#5b4b8a',
-  metric: '#8a5a12',
-  method: '#3f5d4a',
+const $ = selector => document.querySelector(selector);
+const el = (tag, text, parent) => {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  parent.append(item);
+  return item;
 };
-
-const svg = document.getElementById('map');
-const listEl = document.getElementById('list');
-const card = document.getElementById('card');
-const q = document.getElementById('q');
-
-let graph = null;
-let terms = new Map();
-let nodes = [];
-let edges = [];
-let branches = [];
-let selected = null;
-let laneX = 0;
-
-function el(name, attrs, text) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', name);
-  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
-  if (text) node.textContent = text;
-  return node;
+async function get(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw Error(path);
+  return response.json();
 }
 
-function size() {
-  const r = svg.getBoundingClientRect();
-  return { w: r.width || 800, h: r.height || 640 };
-}
+async function start() {
+  const [terms, graph] = await Promise.all([get('/api/terms'), get('/api/graph')]);
+  const byId = new Map(terms.map(t => [t.id, t]));
+  $('h1').textContent = graph.topic;
+  const search = $('input');
+  const nav = $('nav');
+  const branches = $('#branches');
+  const hub = $('#hub');
+  let current;
 
-async function boot() {
-  const [g, t] = await Promise.all([
-    fetch('/api/graph').then((r) => r.json()),
-    fetch('/api/terms').then((r) => r.json()),
-  ]);
-  graph = g;
-  terms = new Map(t.map((item) => [item.id, item]));
-  document.getElementById('topic').textContent = '';
-  const legend = document.getElementById('legend');
-  for (const [id, title] of Object.entries(g.categories)) {
-    const span = document.createElement('span');
-    const dot = document.createElement('i');
-    dot.className = 'swatch';
-    dot.style.background = COLORS[id];
-    span.append(dot, document.createTextNode(title));
-    legend.append(span);
-  }
-  layout(g);
-  renderList('');
-  draw();
-}
-
-function textWidth(text) {
-  const probe = el('text', { class: 'node-label' }, text);
-  svg.appendChild(probe);
-  const width = probe.getBBox().width;
-  probe.remove();
-  return width;
-}
-
-function wrapWords(text, limit) {
-  const lines = [];
-  let line = '';
-  for (const word of text.split(/\s+/)) {
-    const next = line ? line + ' ' + word : word;
-    if (line && next.length > limit) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = next;
+  function list() {
+    nav.replaceChildren();
+    const q = search.value.toLowerCase().trim();
+    let count = 0;
+    for (const [key, title] of Object.entries(graph.categories)) {
+      const group = terms.filter(t => t.category === key &&
+        [t.term, t.id, ...(t.aliases || []), title].some(s => s.toLowerCase().includes(q)));
+      if (!group.length) continue;
+      el('h3', title, nav);
+      for (const term of group) {
+        const a = el('a', term.term, nav);
+        a.href = '#' + term.id;
+        if (term === current) a.setAttribute('aria-current', 'page');
+        count++;
+      }
     }
+    $('#count').textContent = count;
+    if (!count) el('p', 'Совпадений нет. Измените запрос.', nav);
   }
-  if (line) lines.push(line);
-  return lines;
-}
 
-function layout(g) {
-  const cats = Object.keys(g.categories);
-  const byCat = new Map();
-  for (const n of g.nodes) {
-    if (!byCat.has(n.category)) byCat.set(n.category, []);
-    byCat.get(n.category).push(n);
-  }
-  const row = 36;
-  const gap = 18;
-  let y = 28;
-  const blocks = cats.map((cat) => {
-    const items = byCat.get(cat) || [];
-    const block = { cat, items, y, h: Math.max(items.length, 1) * row };
-    y += block.h + gap;
-    return block;
-  });
-  const catLabel = Math.max(...cats.map((cat) => textWidth(g.categories[cat] || cat)));
-  const rootLines = wrapWords(g.topic, 28);
-  const rootLabel = Math.max(...rootLines.map((line) => textWidth(line)));
-  const rootX = 16;
-  const catX = rootX + 28 + rootLabel + 48;
-  const termX = catX + catLabel + 64;
-  nodes = [{
-    id: 'ROOT',
-    term: g.topic,
-    lines: rootLines,
-    kind: 'root',
-    category: 'framework',
-    x: rootX,
-    y: Math.max(40, y / 2),
-    labelW: rootLabel,
-  }];
-  branches = [];
-  const widest = Math.max(...g.nodes.map((n) => textWidth(n.term)), 80);
-  for (const block of blocks) {
-    const catId = 'cat:' + block.cat;
-    nodes.push({
-      id: catId,
-      term: g.categories[block.cat] || block.cat,
-      kind: 'category',
-      category: block.cat,
-      x: catX,
-      y: block.y + block.h / 2 - 8,
-      labelW: textWidth(g.categories[block.cat] || block.cat),
-    });
-    branches.push({ from: 'ROOT', to: catId, category: block.cat });
-    block.items.forEach((n, i) => {
-      const labelW = textWidth(n.term);
-      nodes.push({
-        ...n,
-        kind: 'term',
-        x: termX,
-        y: block.y + i * row + 8,
-        labelW,
-      });
-      branches.push({ from: catId, to: n.id, category: block.cat });
+  function draw() {
+    const svg = $('svg');
+    svg.innerHTML = '<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#32685e"/></marker></defs>';
+    const x = hub.offsetLeft + hub.offsetWidth;
+    const items = [...branches.children];
+    items.forEach((a, i) => {
+      const y = hub.offsetTop + hub.offsetHeight / 2 + (i - (items.length - 1)/2) * Math.min(10, (hub.offsetHeight - 16)/items.length);
+      const end = a.offsetLeft;
+      const bottom = a.offsetTop + a.offsetHeight / 2;
+      const mid = (x + end)/2;
+      const line = document.createElementNS(svg.namespaceURI, 'path');
+      line.setAttribute('d', 'M'+x+' '+y+' C'+mid+' '+y+' '+mid+' '+bottom+' '+end+' '+bottom);
+      line.setAttribute(a.dataset.incoming === 'true' ? 'marker-start' : 'marker-end', 'url(#arrow)');
+      svg.append(line);
     });
   }
-  const index = new Map(nodes.map((n) => [n.id, n]));
-  branches.forEach((b) => {
-    b.a = index.get(b.from);
-    b.b = index.get(b.to);
-  });
-  edges = g.edges.map((e) => ({ ...e, a: index.get(e.from), b: index.get(e.to) })).filter((e) => e.a && e.b);
-  laneX = termX + 12 + widest;
-  svg.setAttribute('width', String(laneX + 220));
-  svg.setAttribute('height', String(Math.max(y + 12, size().h)));
-}
 
-function curve(a, b) {
-  const x1 = a.x + 16 + (a.labelW || 0);
-  const x2 = b.x - 10;
-  const c1 = x1 + Math.max(36, (x2 - x1) * 0.45);
-  const c2 = x2 - Math.max(36, (x2 - x1) * 0.45);
-  return 'M ' + x1 + ' ' + a.y + ' C ' + c1 + ' ' + a.y + ', ' + c2 + ' ' + b.y + ', ' + x2 + ' ' + b.y;
-}
-
-function draw() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const needle = q.value.trim().toLowerCase();
-  while (svg.firstChild) svg.removeChild(svg.firstChild);
-  const relatedIds = new Set();
-  if (selected) {
-    relatedIds.add(selected);
-    for (const e of edges) {
-      if (e.from === selected) relatedIds.add(e.to);
-      if (e.to === selected) relatedIds.add(e.from);
+  function show() {
+    current = byId.get(location.hash.slice(1)) || terms[0];
+    list();
+    const active = $('[aria-current]');
+    if (active && !search.value) nav.scrollTop = Math.max(0, active.offsetTop - nav.clientHeight/2);
+    hub.textContent = current.term;
+    branches.replaceChildren();
+    for (const edge of graph.edges) {
+      const incoming = edge.to === current.id;
+      if (!incoming && edge.from !== current.id) continue;
+      const other = byId.get(incoming ? edge.from : edge.to);
+      const a = el('a', '', branches);
+      a.href = '#' + other.id;
+      a.dataset.incoming = incoming;
+      a.setAttribute('aria-label', [byId.get(edge.from).term, edge.label, byId.get(edge.to).term].join(' — '));
+      el('small', (incoming ? '← ' : '→ ') + edge.label, a);
+      el('b', other.term, a);
     }
-  }
-  const edgeLabels = [];
-  for (const b of branches) {
-    svg.appendChild(el('path', {
-      d: curve(b.a, b.b),
-      class: 'branch',
-      stroke: COLORS[b.category] || '#bbb',
-    }));
-  }
-  if (selected) {
-    const defs = document.createElementNS(ns, 'defs');
-    const marker = document.createElementNS(ns, 'marker');
-    marker.setAttribute('id', 'arrow');
-    marker.setAttribute('viewBox', '0 0 10 10');
-    marker.setAttribute('refX', '9');
-    marker.setAttribute('refY', '5');
-    marker.setAttribute('markerWidth', '7');
-    marker.setAttribute('markerHeight', '7');
-    marker.setAttribute('orient', 'auto');
-    marker.setAttribute('markerUnits', 'userSpaceOnUse');
-    marker.appendChild(el('path', { d: 'M 1 1.2 L 9 5 L 1 8.8 z', fill: '#2c2c2c' }));
-    defs.appendChild(marker);
-    svg.appendChild(defs);
-    const rels = edges
-      .filter((e) => e.from === selected || e.to === selected)
-      .sort((p, q) => Math.abs(p.a.y - p.b.y) - Math.abs(q.a.y - q.b.y));
-    rels.forEach((e, i) => {
-      const x1 = e.a.x + 12 + (e.a.labelW || 0);
-      const x2 = e.b.x + 12 + (e.b.labelW || 0);
-      const bow = 46 + i * 18;
-      const right = Math.max(x1, x2) + bow;
-      const tip = x2 + 13;
-      const d = 'M ' + x1 + ' ' + e.a.y
-        + ' C ' + right + ' ' + e.a.y + ', ' + right + ' ' + e.b.y + ', ' + tip + ' ' + e.b.y;
-      svg.appendChild(el('path', { d, class: 'rel', 'marker-end': 'url(#arrow)' }));
-      edgeLabels.push({ x: tip + 6, y: e.b.y - 11, text: e.label });
-    });
-  }
-  for (const n of nodes) {
-    const term = terms.get(n.id);
-    const blob = term ? (term.term + ' ' + term.definition + ' ' + term.id).toLowerCase() : n.term.toLowerCase();
-    const faded = needle && n.kind === 'term' && !blob.includes(needle);
-    const g = document.createElementNS(ns, 'g');
-    g.dataset.id = n.id;
-    if (faded) g.setAttribute('opacity', '0.28');
-    const hot = n.id === selected || relatedIds.has(n.id);
-    g.appendChild(el('circle', {
-      cx: n.x,
-      cy: n.y,
-      r: n.kind === 'root' ? 7 : (hot && n.kind === 'term' ? 6 : 4.5),
-      fill: n.kind === 'root' ? '#222' : (COLORS[n.category] || '#333'),
-    }));
-    const label = el('text', {
-      x: n.x + 12,
-      y: n.lines ? n.y - ((n.lines.length - 1) * 15) / 2 + 4 : n.y + 4,
-      class: n.kind === 'term' ? 'node-label' : 'column-title',
-      fill: n.kind === 'root' ? '#222' : (n.kind === 'term' ? '#222' : (COLORS[n.category] || '#222')),
-    }, n.lines ? '' : n.term);
-    if (n.lines) {
-      n.lines.forEach((line, i) => {
-        const span = document.createElementNS(ns, 'tspan');
-        span.setAttribute('x', String(n.x + 12));
-        span.setAttribute('dy', i === 0 ? '0' : '15');
-        span.textContent = line;
-        label.appendChild(span);
-      });
+    draw();
+    $('#canvas').scrollTop = 0;
+    const card = $('article');
+    card.replaceChildren();
+    el('small', graph.categories[current.category], card);
+    el('h2', current.term, card);
+    el('p', current.definition, card);
+    el('h3', 'Источники', card);
+    for (const source of current.sources) {
+      const link = el('a', source.title + ' ↗', card);
+      link.href = source.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
     }
-    g.appendChild(label);
-    const box = label.getBBox();
-    g.insertBefore(el('rect', {
-      x: box.x - 2,
-      y: box.y - 1,
-      width: box.width + 4,
-      height: box.height + 2,
-      fill: '#fff',
-    }), label);
-    svg.appendChild(g);
+    el('h3', 'Web API', card);
+    el('a', '/' + current.id, card).href = '/' + current.id;
+    el('a', 'Данные в JSON', card).href = '/api/terms/' + current.id;
+    card.scrollTop = 0;
   }
-  for (const item of edgeLabels) {
-    const label = el('text', {
-      x: item.x,
-      y: item.y,
-      class: 'edge-label',
-    }, item.text);
-    svg.appendChild(label);
-    const box = label.getBBox();
-    svg.insertBefore(el('rect', {
-      x: box.x - 3,
-      y: box.y - 1,
-      width: box.width + 6,
-      height: box.height + 2,
-      fill: '#fff',
-    }), label);
-  }
+  search.oninput = list;
+  search.onkeydown = e => {
+    if (e.key === 'Enter') nav.querySelector('a')?.click();
+  };
+  window.onhashchange = () => {
+    show();
+    if (matchMedia('(max-width: 900px)').matches) $('section').scrollIntoView();
+  };
+  new ResizeObserver(draw).observe($('#map'));
+  show();
 }
-
-function renderList(filter) {
-  const needle = filter.trim().toLowerCase();
-  listEl.replaceChildren();
-  const groups = new Map();
-  for (const term of terms.values()) {
-    const blob = (term.term + ' ' + term.definition + ' ' + term.id).toLowerCase();
-    if (needle && !blob.includes(needle)) continue;
-    if (!groups.has(term.category)) groups.set(term.category, []);
-    groups.get(term.category).push(term);
-  }
-  for (const [cat, items] of groups) {
-    const title = document.createElement('div');
-    title.className = 'group-title';
-    title.textContent = graph.categories[cat] || cat;
-    listEl.append(title);
-    for (const term of items) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'term-btn' + (term.id === selected ? ' active' : '');
-      btn.innerHTML = term.term + '<small>' + term.id.toLowerCase() + '</small>';
-      btn.addEventListener('click', () => openTerm(term.id));
-      listEl.append(btn);
-    }
-  }
-}
-
-function related(id) {
-  return graph.edges
-    .filter((e) => e.from === id || e.to === id)
-    .map((e) => {
-      const other = e.from === id ? e.to : e.from;
-      const direction = e.from === id ? e.label : e.label;
-      return { other, label: direction, outbound: e.from === id };
-    });
-}
-
-function openTerm(id) {
-  const term = terms.get(id);
-  if (!term) return;
-  selected = id;
-  card.hidden = false;
-  const node = nodes.find((n) => n.id === id);
-  const wrap = document.querySelector('.map-wrap');
-  if (node && wrap) {
-    const target = laneX + 90 - wrap.clientWidth * 0.55;
-    wrap.scrollLeft = Math.max(0, target);
-  }
-  document.getElementById('card-cat').textContent = graph.categories[term.category] || term.category;
-  document.getElementById('card-cat').style.color = COLORS[term.category];
-  document.getElementById('card-title').textContent = term.term;
-  document.getElementById('card-def').textContent = term.definition;
-  const rels = document.getElementById('card-rels');
-  rels.replaceChildren();
-  for (const rel of related(id)) {
-    const li = document.createElement('li');
-    const other = terms.get(rel.other);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = other ? other.term : rel.other;
-    btn.addEventListener('click', () => openTerm(rel.other));
-    li.append(rel.outbound ? rel.label + ' ' : 'связан: ', btn);
-    rels.append(li);
-  }
-  const sources = document.getElementById('card-sources');
-  sources.replaceChildren();
-  for (const source of term.sources) {
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.href = source.url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.textContent = source.title;
-    li.append(a);
-    sources.append(li);
-  }
-  const api = document.getElementById('card-api');
-  api.href = '/' + encodeURIComponent(term.id);
-  api.textContent = '/' + term.id;
-  renderList(q.value);
-  draw();
-}
-
-svg.addEventListener('click', (event) => {
-  const g = event.target.closest('g');
-  if (!g) return;
-  openTerm(g.dataset.id);
+start().catch(() => {
+  $('main').textContent = 'Не удалось загрузить глоссарий. Обновите страницу.';
 });
-
-q.addEventListener('input', () => {
-  renderList(q.value);
-  draw();
-});
-document.getElementById('close').addEventListener('click', () => {
-  card.hidden = true;
-  selected = null;
-  renderList(q.value);
-  draw();
-});
-window.addEventListener('resize', () => {
-  if (!graph) return;
-  layout(graph);
-  draw();
-});
-
-boot();

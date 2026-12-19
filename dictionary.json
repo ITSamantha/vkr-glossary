@@ -5,481 +5,1063 @@
       "id": "FASTAPI",
       "term": "FastAPI",
       "category": "framework",
-      "definition": "Высокопроизводительный микрофреймворк Python для серверных API. Изначально спроектирован под асинхронную обработку запросов и синтаксис async/await, поэтому сохраняет неблокирующий характер только если доступ к базе данных тоже идёт через асинхронный драйвер. При синхронном драйвере цикл событий блокируется, и преимущество фреймворка пропадает.",
+      "definition": "Фреймворк Python для разработки веб-API. Обработчик async def может передавать управление циклу событий во время ожидания данных. Обычные обработчики def FastAPI выполняет в пуле потоков.",
       "sources": [
-        {"title": "FastAPI Documentation", "url": "https://fastapi.tiangolo.com"},
-        {"title": "Урвачев П. М., Мугдусян А. Е. FastAPI. Современный высокопроизводительный микрофреймворк // Интернаука. 2022. № 13 (236)", "url": "https://scholar.google.com/scholar?q=%D0%A3%D1%80%D0%B2%D0%B0%D1%87%D0%B5%D0%B2+%D0%9C%D1%83%D0%B3%D0%B4%D1%83%D1%81%D1%8F%D0%BD+FastAPI"}
+        {
+          "title": "FastAPI • Конкурентность",
+          "url": "https://fastapi.tiangolo.com/async/"
+        }
       ]
     },
     {
       "id": "ASGI",
       "term": "ASGI",
       "category": "framework",
-      "definition": "Asynchronous Server Gateway Interface — интерфейс между асинхронным Python-приложением и веб-сервером. Через ASGI FastAPI обслуживает много соединений без отдельного потока на каждый запрос. Выбор сервера (Uvicorn, Hypercorn, Daphne) сам влияет на пропускную способность и потребление памяти.",
+      "definition": "Спецификация взаимодействия Python-приложения и асинхронного сервера. Описывает контекст соединения и обмен сообщениями через receive и send.",
       "sources": [
-        {"title": "Novikau A. Evaluative Comparison of ASGI Web Servers // IJSEA. 2024. Vol. 13, Iss. 3", "url": "https://ijsea.com/archive/volume13/issue3/IJSEA13031007.pdf"}
+        {
+          "title": "ASGI Specification",
+          "url": "https://asgi.readthedocs.io/en/latest/"
+        }
       ]
     },
     {
       "id": "UVICORN",
       "term": "Uvicorn",
       "category": "framework",
-      "definition": "ASGI-сервер на базе uvloop и httptools, типичная среда запуска FastAPI. В сравнительных обзорах ASGI-серверов его оценивают по числу запросов в секунду и потреблению оперативной памяти вместе с Hypercorn и Daphne.",
+      "definition": "ASGI-сервер для Python. Принимает сетевые запросы и передаёт их приложению. При сравнении драйверов важно фиксировать число рабочих процессов сервера.",
       "sources": [
-        {"title": "Novikau A. Evaluative Comparison of ASGI Web Servers: A Systematic Review. 2024", "url": "https://ijsea.com/archive/volume13/issue3/IJSEA13031007.pdf"}
+        {
+          "title": "Uvicorn",
+          "url": "https://github.com/Kludex/uvicorn"
+        }
       ]
     },
     {
       "id": "HYPERCORN",
       "term": "Hypercorn",
       "category": "framework",
-      "definition": "ASGI-сервер с поддержкой HTTP/1, HTTP/2 и HTTP/3. Наряду с Uvicorn и Daphne рассматривается как инфраструктурный фактор: итоговые цифры FastAPI-приложения зависят не только от драйвера СУБД, но и от выбранного сервера.",
+      "definition": "ASGI-сервер с поддержкой HTTP/1, HTTP/2 и WebSocket. Позволяет запускать одно приложение с разными реализациями цикла событий.",
       "sources": [
-        {"title": "Lathkar M. High-Performance Web Apps with FastAPI. Apress, 2023", "url": "https://link.springer.com/book/10.1007/978-1-4842-9581-8"}
+        {
+          "title": "Hypercorn",
+          "url": "https://hypercorn.readthedocs.io/en/latest/"
+        }
       ]
     },
     {
       "id": "ASYNCIO",
       "term": "asyncio",
       "category": "runtime",
-      "definition": "Модуль стандартной библиотеки Python, задающий цикл событий, транспорты, протоколы и взаимодействие корутин. На нём построены asyncpg, aiomysql и aiosqlite: все операции ожидания ввода-вывода должны отдавать управление циклу, а не занимать поток.",
+      "definition": "Стандартная библиотека Python для конкурентного выполнения корутин, работы с сетью и управления задачами.",
       "sources": [
-        {"title": "asyncio — Asynchronous I/O. Документация Python 3", "url": "https://docs.python.org/3/library/asyncio.html"},
-        {"title": "Van Rossum G. PEP 3156 — Asynchronous IO Support Rebooted: the asyncio Module", "url": "https://peps.python.org/pep-3156/"}
+        {
+          "title": "asyncio — Asynchronous I/O. Документация Python 3",
+          "url": "https://docs.python.org/3/library/asyncio.html"
+        },
+        {
+          "title": "Van Rossum G. PEP 3156 — Asynchronous IO Support Rebooted: the asyncio Module",
+          "url": "https://peps.python.org/pep-3156/"
+        }
       ]
     },
     {
       "id": "EVENT-LOOP",
       "term": "Цикл событий (event loop)",
-      "aliases": ["EVENT LOOP", "EVENTLOOP", "ЦИКЛ СОБЫТИЙ"],
+      "aliases": [
+        "EVENT LOOP",
+        "EVENTLOOP",
+        "ЦИКЛ СОБЫТИЙ"
+      ],
       "category": "runtime",
-      "definition": "Центральный диспетчер asyncio: ставит задачи в очередь, вызывает коллбеки и кооперативно переключает контекст между асинхронными операциями. Он чувствителен к блокирующим вызовам. Синхронный драйвер внутри async-эндпоинта останавливает весь цикл на время запроса к СУБД, и сервер перестаёт принимать остальные соединения.",
+      "definition": "Механизм планирования задач и обработки событий ввода-вывода. Пока одна задача ждёт ответа базы данных, цикл может выполнять другие готовые задачи.",
       "sources": [
-        {"title": "Pestka C., Paradies M., Pohl M. Asynchronous I/O — With Great Power Comes Great Responsibility // IEEE ICSA. 2024", "url": "https://scholar.google.com/scholar?q=Pestka+Paradies+Pohl+Asynchronous+I%2FO+Great+Power"}
+        {
+          "title": "Python • Event Loop",
+          "url": "https://docs.python.org/3/library/asyncio-eventloop.html"
+        }
       ]
     },
     {
       "id": "ASYNC-AWAIT",
       "term": "async/await",
-      "aliases": ["ASYNC AWAIT"],
+      "aliases": [
+        "ASYNC AWAIT"
+      ],
       "category": "runtime",
-      "definition": "Синтаксис объявления и ожидания корутин. В FastAPI эндпоинт с async def отдаёт управление циклу на время await. Если внутри await оказывается синхронный вызов без собственного ожидания, ключевое слово само по себе блокировку не снимает.",
+      "definition": "Конструкции Python для объявления асинхронных функций и ожидания результата. Выражение await позволяет приостановить корутину. Обычный блокирующий вызов внутри async def по-прежнему занимает поток.",
       "sources": [
-        {"title": "FastAPI Documentation", "url": "https://fastapi.tiangolo.com/async/"}
+        {
+          "title": "FastAPI Documentation",
+          "url": "https://fastapi.tiangolo.com/async/"
+        }
       ]
     },
     {
       "id": "COROUTINE",
       "term": "Корутина",
-      "aliases": ["COROUTINE", "КОРУТИНА"],
+      "aliases": [
+        "COROUTINE",
+        "КОРУТИНА"
+      ],
       "category": "runtime",
-      "definition": "Приостанавливаемая функция, которая отдаёт управление циклу событий на время ожидания ввода-вывода и продолжает выполнение с места остановки. Асинхронные драйверы оформляют запросы к СУБД как корутины, чтобы один поток обслуживал много соединений.",
+      "definition": "Объект, который создаётся при вызове функции async def без yield. Его выполнение можно приостановить в точке ожидания и продолжить после получения результата.",
       "sources": [
-        {"title": "PEP 3156 — Asynchronous IO Support Rebooted", "url": "https://peps.python.org/pep-3156/"}
+        {
+          "title": "PEP 3156 — Asynchronous IO Support Rebooted",
+          "url": "https://peps.python.org/pep-3156/"
+        }
       ]
     },
     {
       "id": "NONBLOCKING-IO",
       "term": "Неблокирующий ввод-вывод",
-      "aliases": ["NONBLOCKING IO", "НЕБЛОКИРУЮЩИЙ ВВОД-ВЫВОД"],
+      "aliases": [
+        "NONBLOCKING IO",
+        "НЕБЛОКИРУЮЩИЙ ВВОД-ВЫВОД"
+      ],
       "category": "runtime",
-      "definition": "Режим, в котором поток не ждёт завершения сетевой или дисковой операции, а обрабатывает другие готовые задачи. Для веб-приложений с преобладанием обращений к СУБД это основной источник роста пропускной способности: процессор не простаивает, пока база отвечает.",
+      "definition": "Способ работы, при котором поток может выполнять другие задачи, пока данные ещё недоступны. Например, сервер может принять следующий запрос во время ожидания ответа PostgreSQL.",
       "sources": [
-        {"title": "Макаров И. С. и др. Влияние асинхронных и многопоточных моделей обработки запросов // Программные системы и вычислительные методы. 2025", "url": "https://scholar.google.com/scholar?q=%D0%9C%D0%B0%D0%BA%D0%B0%D1%80%D0%BE%D0%B2+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D1%8B%D1%85+%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%D0%BF%D0%BE%D1%82%D0%BE%D1%87%D0%BD%D1%8B%D1%85+%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B5%D0%B9"}
+        {
+          "title": "FastAPI • Concurrency",
+          "url": "https://fastapi.tiangolo.com/async/"
+        }
       ]
     },
     {
       "id": "BLOCKING-IO",
       "term": "Блокирующий ввод-вывод",
-      "aliases": ["BLOCKING IO", "БЛОКИРУЮЩИЙ ВВОД-ВЫВОД"],
+      "aliases": [
+        "BLOCKING IO",
+        "БЛОКИРУЮЩИЙ ВВОД-ВЫВОД"
+      ],
       "category": "runtime",
-      "definition": "Вызов, который занимает поток до завершения операции. В синхронной модели каждый запрос держит поток на время ответа СУБД. В асинхронном FastAPI такой вызов внутри цикла событий останавливает обработку всех остальных запросов.",
+      "definition": "Операция, которая удерживает вызывающий поток до получения результата. Если выполнить её в потоке цикла событий, другие задачи этого цикла будут ждать.",
       "sources": [
-        {"title": "Kokalko M. Using asynchronous programming in Python to improve application performance // The American Journal of Engineering and Technology. 2024. Vol. 6, No. 12", "url": "https://scholar.google.com/scholar?q=Kokalko+Using+asynchronous+programming+in+Python+to+improve+application+performance"}
+        {
+          "title": "FastAPI • Concurrency",
+          "url": "https://fastapi.tiangolo.com/async/"
+        }
       ]
     },
     {
       "id": "IO-BOUND",
       "term": "I/O-bound нагрузка",
-      "aliases": ["IO BOUND", "I/O-BOUND"],
+      "aliases": [
+        "IO BOUND",
+        "I/O-BOUND"
+      ],
       "category": "architecture",
-      "definition": "Профиль, в котором время уходит на ожидание внешних ресурсов, а не на вычисления. Для FastAPI с базой данных это типичный случай, и здесь асинхронные драйверы дают наибольший прирост. При CPU-bound задачах выигрыш асинхронности меньше, и уместнее процессы или потоки.",
+      "definition": "Нагрузка, при которой время выполнения в основном уходит на ожидание данных. Пример — множество коротких запросов к удалённой базе.",
       "sources": [
-        {"title": "Токторбаев А. М., Карабаев С. Э., Токтомуратова Ж. Э. Сравнительный анализ методов асинхронного и многопоточного программирования в Python // Вестник прикладной информатики. 2022. № 4", "url": "https://scholar.google.com/scholar?q=%D0%A2%D0%BE%D0%BA%D1%82%D0%BE%D1%80%D0%B1%D0%B0%D0%B5%D0%B2+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE+%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%D0%BF%D0%BE%D1%82%D0%BE%D1%87%D0%BD%D0%BE%D0%B3%D0%BE+Python"}
+        {
+          "title": "FastAPI • Concurrency",
+          "url": "https://fastapi.tiangolo.com/async/"
+        }
       ]
     },
     {
       "id": "CPU-BOUND",
       "term": "CPU-bound нагрузка",
-      "aliases": ["CPU BOUND"],
+      "aliases": [
+        "CPU BOUND"
+      ],
       "category": "architecture",
-      "definition": "Профиль, в котором узкое место — вычисления на процессоре. Многопоточность и многопроцессность здесь полезнее цикла событий: корутины не выполняют код параллельно на нескольких ядрах. Смешивать тяжёлые вычисления с циклом событий FastAPI нельзя без выноса в отдельный пул.",
+      "definition": "Нагрузка, ограниченная скоростью вычислений. Например, при обработке больших массивов данных смена драйвера может мало повлиять на время ответа.",
       "sources": [
-        {"title": "Синицын Р. Д. Перспективы роста производительности параллельных вычислений в Python // Электронные библиотеки. 2025. Т. 28, вып. 2", "url": "https://rdl-journal.ru/article/view/899"}
+        {
+          "title": "FastAPI • Concurrency",
+          "url": "https://fastapi.tiangolo.com/async/"
+        }
       ]
     },
     {
       "id": "ASYNCPG",
       "term": "asyncpg",
       "category": "driver-async",
-      "definition": "Асинхронный драйвер PostgreSQL на Python и Cython. Говорит с сервером нативным бинарным протоколом без libpq, сам кэширует подготовленные выражения и даёт пул asyncpg.pool.Pool. По документации проекта типичные запросы выполняются примерно в пять раз быстрее, чем через psycopg2. В связке с SQLAlchemy используется движок postgresql+asyncpg.",
+      "definition": "Асинхронный драйвер PostgreSQL для asyncio. Реализует протокол PostgreSQL, поддерживает подготовленные выражения и предоставляет собственный пул соединений.",
       "sources": [
-        {"title": "asyncpg documentation. MagicStack", "url": "https://magicstack.github.io/asyncpg/current/"}
+        {
+          "title": "asyncpg documentation. MagicStack",
+          "url": "https://magicstack.github.io/asyncpg/current/"
+        }
       ]
     },
     {
       "id": "AIOMYSQL",
       "term": "aiomysql",
       "category": "driver-async",
-      "definition": "Асинхронный драйвер MySQL: переработка PyMySQL, в которой синхронные вызовы заменены корутинами. Соединение идёт неблокирующими сокетами, пул создаётся через aiomysql.create_pool(minsize, maxsize). Подготовленных выражений нет, autocommit по умолчанию выключен, поэтому фиксацию транзакции нужно вызывать явно. Движок SQLAlchemy — mysql+aiomysql.",
+      "definition": "Асинхронный драйвер MySQL на основе PyMySQL. Поддерживает конкурентное выполнение запросов через пул соединений и явное управление транзакциями.",
       "sources": [
-        {"title": "aiomysql documentation", "url": "https://aiomysql.readthedocs.io/en/stable/"}
+        {
+          "title": "aiomysql documentation",
+          "url": "https://aiomysql.readthedocs.io/en/stable/"
+        }
       ]
     },
     {
       "id": "AIOSQLITE",
       "term": "aiosqlite",
       "category": "driver-async",
-      "definition": "Асинхронная обёртка над sqlite3. Своего сетевого протокола нет: каждое соединение держит один фоновый поток и очередь задач. Цикл событий напрямую не блокируется, но появляются расходы на обмен между потоками. Пула соединений нет из-за файловой блокировки SQLite. Уместен для разработки, тестов и умеренного чтения, не для записи под высокой конкуренцией.",
+      "definition": "Асинхронная обёртка над sqlite3. На каждое соединение выделяется рабочий поток с очередью операций. Корутина ждёт результата, освобождая цикл событий.",
       "sources": [
-        {"title": "aiosqlite documentation. Omnilib", "url": "https://aiosqlite.omnilib.dev/en/stable/"}
+        {
+          "title": "aiosqlite documentation. Omnilib",
+          "url": "https://aiosqlite.omnilib.dev/en/stable/"
+        }
       ]
     },
     {
       "id": "PSYCOPG2",
       "term": "psycopg2",
       "category": "driver-sync",
-      "definition": "Синхронный адаптер PostgreSQL, DB-API 2.0, написан на C поверх libpq и использует текстовый протокол. В однопоточном коде быстрый, внутри async-эндпоинта FastAPI блокирует цикл событий на каждый запрос. Для высокой конкуренции в исследовании ему противопоставлен asyncpg.",
+      "definition": "Адаптер PostgreSQL для Python на основе libpq. В стандартном синхронном режиме вызов execute занимает поток до получения результата.",
       "sources": [
-        {"title": "Psycopg 2.9 documentation", "url": "https://www.psycopg.org/docs/"}
+        {
+          "title": "Psycopg 2.9 documentation",
+          "url": "https://www.psycopg.org/docs/"
+        }
       ]
     },
     {
       "id": "MYSQLCLIENT",
       "term": "mysqlclient",
       "category": "driver-sync",
-      "definition": "Синхронный драйвер MySQL, C-расширение Python. При малой нагрузке может быть быстрее чистого Python, но в асинхронном FastAPI блокирует цикл событий так же, как psycopg2. Парный асинхронный драйвер в сравнении — aiomysql.",
+      "definition": "Драйвер MySQL с расширением на C и интерфейсом DB-API. В сравнении с aiomysql служит примером синхронного доступа.",
       "sources": [
-        {"title": "mysqlclient (MySQLdb) project", "url": "https://github.com/PyMySQL/mysqlclient"}
+        {
+          "title": "mysqlclient (MySQLdb) project",
+          "url": "https://github.com/PyMySQL/mysqlclient"
+        }
       ]
     },
     {
       "id": "SQLITE3",
       "term": "sqlite3",
       "category": "driver-sync",
-      "definition": "Модуль стандартной библиотеки для синхронного доступа к встраиваемой СУБД SQLite. Сетевого уровня нет, запись сериализуется файловой блокировкой. Вызов из async-эндпоинта блокирует цикл событий. aiosqlite переносит те же вызовы в фоновый поток, но не снимает ограничение на параллельную запись.",
+      "definition": "Модуль стандартной библиотеки Python для работы со встроенной СУБД SQLite. Выполняет SQL в вызывающем потоке.",
       "sources": [
-        {"title": "sqlite3 — DB-API 2.0 interface. Документация Python", "url": "https://docs.python.org/3/library/sqlite3.html"}
+        {
+          "title": "sqlite3 — DB-API 2.0 interface. Документация Python",
+          "url": "https://docs.python.org/3/library/sqlite3.html"
+        }
       ]
     },
     {
       "id": "PYMYSQL",
       "term": "PyMySQL",
       "category": "driver-sync",
-      "definition": "Синхронный клиент MySQL на чистом Python, без C-расширений. aiomysql устроен как его копия с заменой блокирующих вызовов на await, поэтому наследует более дорогую разборку протокола по сравнению с Cython-драйверами.",
+      "definition": "Синхронный клиент MySQL на Python. Реализует DB-API и служит основой для aiomysql.",
       "sources": [
-        {"title": "PyMySQL documentation", "url": "https://pymysql.readthedocs.io/en/latest/"}
+        {
+          "title": "PyMySQL documentation",
+          "url": "https://pymysql.readthedocs.io/en/latest/"
+        }
       ]
     },
     {
       "id": "SQLALCHEMY",
       "term": "SQLAlchemy 2.0",
-      "aliases": ["SQLALCHEMY"],
+      "aliases": [
+        "SQLALCHEMY"
+      ],
       "category": "framework",
-      "definition": "Библиотека для работы с реляционными базами и ORM. Асинхронный режим подключает драйверы строками postgresql+asyncpg, mysql+aiomysql и sqlite+aiosqlite. ORM не заменяет выбор драйвера: слой объектов добавляет свои затраты, что отдельно отмечено на выборках больших объёмов через SQLModel.",
+      "definition": "Библиотека для построения SQL-запросов и работы с объектами. Для асинхронного доступа используют create_async_engine и подходящий драйвер, например postgresql+asyncpg.",
       "sources": [
-        {"title": "SQLAlchemy 2.0 Documentation", "url": "https://docs.sqlalchemy.org/en/20/"},
-        {"title": "Bednarz B., Miłosz M. Benchmarking the performance of Python web frameworks // Journal of Computer Sciences Institute. 2025. Vol. 36", "url": "https://ph.pollub.pl/index.php/jcsi/article/view/7738"}
+        {
+          "title": "SQLAlchemy 2.0 Documentation",
+          "url": "https://docs.sqlalchemy.org/en/20/"
+        }
       ]
     },
     {
       "id": "CONNECTION-POOL",
       "term": "Пул соединений",
-      "aliases": ["CONNECTION POOL", "ПУЛ СОЕДИНЕНИЙ"],
+      "aliases": [
+        "CONNECTION POOL",
+        "ПУЛ СОЕДИНЕНИЙ"
+      ],
       "category": "architecture",
-      "definition": "Набор уже открытых соединений с СУБД, которые запрос берёт и возвращает, не устанавливая соединение заново. У asyncpg это asyncpg.pool.Pool, у aiomysql — create_pool с minsize и maxsize. У aiosqlite и sqlite3 пула нет. Слишком большой пул исчерпывает ресурсы базы, слишком маленький выстраивает очередь и растит латентность.",
+      "definition": "Набор соединений с базой данных для повторного использования. Приложение берёт соединение на время операции и возвращает его после завершения работы.",
       "sources": [
-        {"title": "Improving performance of web application approaches using connection pooling // IEEE ICIIECS. 2017", "url": "https://scholar.google.com/scholar?q=Improving+performance+of+web+application+approaches+using+connection+pooling"}
+        {
+          "title": "SQLAlchemy • Connection Pooling",
+          "url": "https://docs.sqlalchemy.org/en/20/core/pooling.html"
+        }
       ]
     },
     {
       "id": "PREPARED-STATEMENT",
       "term": "Подготовленное выражение",
-      "aliases": ["PREPARED STATEMENT", "PREPARED STATEMENTS"],
+      "aliases": [
+        "PREPARED STATEMENT",
+        "PREPARED STATEMENTS"
+      ],
       "category": "architecture",
-      "definition": "Запрос, разобранный и спланированный сервером один раз и затем выполняемый с новыми параметрами. asyncpg кэширует такие выражения автоматически и за счёт этого снижает латентность однотипных вызовов. aiomysql и aiosqlite нативно этого не делают.",
+      "definition": "SQL-команда, которую сервер предварительно разбирает для повторного выполнения с разными параметрами. Это может сократить затраты на разбор запроса.",
       "sources": [
-        {"title": "asyncpg documentation. MagicStack", "url": "https://magicstack.github.io/asyncpg/current/"}
+        {
+          "title": "PostgreSQL • PREPARE",
+          "url": "https://www.postgresql.org/docs/current/sql-prepare.html"
+        }
       ]
     },
     {
       "id": "BINARY-PROTOCOL",
       "term": "Бинарный протокол PostgreSQL",
-      "aliases": ["BINARY PROTOCOL"],
+      "aliases": [
+        "BINARY PROTOCOL"
+      ],
       "category": "architecture",
-      "definition": "Двоичный формат обмена с PostgreSQL. asyncpg реализует его напрямую, без libpq, и тратит меньше ресурсов на сериализацию, чем текстовый протокол psycopg2. Это одна из причин, почему при одинаковых SQL-запросах латентность asyncpg ниже.",
+      "definition": "Принятое здесь обозначение передачи значений в двоичном формате в протоколе PostgreSQL. Формат можно выбирать для параметров и столбцов результата. Сам протокол поддерживает также текстовое представление.",
       "sources": [
-        {"title": "asyncpg documentation. MagicStack", "url": "https://magicstack.github.io/asyncpg/current/"}
+        {
+          "title": "PostgreSQL • Message Formats",
+          "url": "https://www.postgresql.org/docs/current/protocol-message-formats.html"
+        }
       ]
     },
     {
       "id": "CYTHON",
       "term": "Cython",
       "category": "runtime",
-      "definition": "Язык, на котором компилируется часть asyncpg. Скомпилированные участки дешевле разбирают протокол, чем чистый Python в PyMySQL и aiomysql, поэтому при том же числе запросов загрузка процессора у asyncpg ожидается ниже.",
+      "definition": "Язык и компилятор для создания расширений Python на C или C++. В asyncpg используется для реализации части операций протокола.",
       "sources": [
-        {"title": "asyncpg documentation. MagicStack", "url": "https://magicstack.github.io/asyncpg/current/"}
+        {
+          "title": "Cython",
+          "url": "https://cython.org/"
+        }
       ]
     },
     {
       "id": "TRANSACTION",
       "term": "Транзакция",
-      "aliases": ["TRANSACTION", "ТРАНЗАКЦИЯ"],
+      "aliases": [
+        "TRANSACTION",
+        "ТРАНЗАКЦИЯ"
+      ],
       "category": "architecture",
-      "definition": "Группа операций, которая фиксируется или откатывается целиком. У aiomysql автоматическая фиксация выключена, незакрытая транзакция удерживает соединение. В асинхронном коде такие утечки копятся и проявляются не на коротком тесте, а при длинной нагрузке.",
+      "definition": "Группа операций, изменения которой фиксируются вместе при успешном завершении или отменяются при откате.",
       "sources": [
-        {"title": "aiomysql documentation", "url": "https://aiomysql.readthedocs.io/en/stable/"}
+        {
+          "title": "PostgreSQL • Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
       ]
     },
     {
       "id": "LATENCY",
       "term": "Латентность",
-      "aliases": ["LATENCY", "ВРЕМЯ ОТКЛИКА"],
+      "aliases": [
+        "LATENCY",
+        "ВРЕМЯ ОТКЛИКА"
+      ],
       "category": "metric",
-      "definition": "Время от отправки запроса клиентом до получения ответа. В исследовании её смотрят по процентилям p50, p95 и p99 при 10, 50, 100 и 500 одновременных пользователях, а не по среднему: среднее прячет редкие медленные запросы, которые возникают при исчерпании пула.",
+      "definition": "Время от отправки запроса до получения ответа клиентом. В нагрузочном тесте измеряется в миллисекундах и включает сетевые задержки.",
       "sources": [
-        {"title": "Gregg B. Systems Performance: Enterprise and the Cloud. 2nd ed. Pearson, 2020", "url": "https://www.brendangregg.com/sysperfbook.html"},
-        {"title": "Пантюк П. А. Профилирование асинхронного FastAPI-приложения // Информационные технологии. 2024. № 3", "url": "https://scholar.google.com/scholar?q=%D0%9F%D0%B0%D0%BD%D1%82%D1%8E%D0%BA+%D0%9F%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE+FastAPI"}
+        {
+          "title": "Locust • Statistics",
+          "url": "https://docs.locust.io/en/stable/"
+        }
       ]
     },
     {
       "id": "THROUGHPUT",
       "term": "Пропускная способность",
-      "aliases": ["THROUGHPUT", "RPS"],
+      "aliases": [
+        "THROUGHPUT",
+        "RPS"
+      ],
       "category": "metric",
-      "definition": "Число успешно обработанных запросов в секунду (RPS). Ошибочные ответы из-за таймаута или исчерпания пула в RPS не входят и считаются отдельно как показатель надёжности. Выигрыш асинхронных драйверов над синхронными виден прежде всего при росте конкурентности.",
+      "definition": "Число завершённых запросов за единицу времени. При сравнении RPS (запросов в секунду) отдельно учитывают долю ошибок и задержку.",
       "sources": [
-        {"title": "Bednarz B., Miłosz M. Benchmarking the performance of Python web frameworks. 2025", "url": "https://ph.pollub.pl/index.php/jcsi/article/view/7738"}
+        {
+          "title": "Locust • Statistics",
+          "url": "https://docs.locust.io/en/stable/"
+        }
       ]
     },
     {
       "id": "CPU-UTILIZATION",
       "term": "Потребление ресурсов",
-      "aliases": ["CPU", "RAM", "ПОТРЕБЛЕНИЕ РЕСУРСОВ"],
+      "aliases": [
+        "CPU",
+        "RAM",
+        "ПОТРЕБЛЕНИЕ РЕСУРСОВ"
+      ],
       "category": "metric",
-      "definition": "Загрузка процессора в процентах и объём оперативной памяти в мегабайтах при одинаковой нагрузке. Сравниваются средние значения. Драйвер предпочтителен, если при целевых латентности и RPS он занимает меньше CPU и RAM. Память aiosqlite растёт вместе с числом фоновых потоков.",
+      "definition": "Загрузка процессора и объём занятой оперативной памяти. Для сравнения драйверов показатели снимают за одинаковые интервалы при сопоставимой нагрузке.",
       "sources": [
-        {"title": "Gregg B. Systems Performance. 2nd ed. 2020", "url": "https://www.brendangregg.com/sysperfbook.html"}
+        {
+          "title": "Gregg B. Systems Performance. 2nd ed. 2020",
+          "url": "https://www.brendangregg.com/sysperfbook.html"
+        }
       ]
     },
     {
       "id": "POOL-EXHAUSTION",
       "term": "Исчерпание пула соединений",
-      "aliases": ["POOL EXHAUSTION"],
+      "aliases": [
+        "POOL EXHAUSTION"
+      ],
       "category": "metric",
-      "definition": "Состояние, когда свободных соединений в пуле нет и запрос ждёт дольше лимита. Измеряется временем ожидания соединения и долей запросов, завершившихся этой ошибкой. Для aiosqlite показатель неприменим: пула нет. Рост ожидания означает слишком маленький пул или долгие транзакции.",
+      "definition": "Состояние, при котором все доступные соединения заняты и пул достиг лимита. Новый запрос ждёт возврата соединения и может завершиться по тайм-ауту.",
       "sources": [
-        {"title": "Пантюк П. А. Профилирование асинхронного FastAPI-приложения. 2024", "url": "https://scholar.google.com/scholar?q=%D0%9F%D0%B0%D0%BD%D1%82%D1%8E%D0%BA+%D0%9F%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE+FastAPI"}
+        {
+          "title": "SQLAlchemy • Connection Pooling",
+          "url": "https://docs.sqlalchemy.org/en/20/core/pooling.html"
+        }
       ]
     },
     {
       "id": "LOCUST",
       "term": "Locust",
       "category": "method",
-      "definition": "Инструмент нагрузочного тестирования на Python. Поднимает заданное число виртуальных пользователей, собирает латентность по процентилям и RPS, умеет распределённый запуск. В работе выбран для стенда CRUD-сценариев при фиксированных схеме базы, SQL и размере пула, чтобы единственной переменной оставался драйвер.",
+      "definition": "Инструмент нагрузочного тестирования. Сценарий на Python задаёт действия виртуальных пользователей. По результатам прогона можно сравнить частоту запросов, ошибки и распределение времени ответа.",
       "sources": [
-        {"title": "Locust documentation", "url": "https://docs.locust.io/en/stable/"}
+        {
+          "title": "Locust documentation",
+          "url": "https://docs.locust.io/en/stable/"
+        }
       ]
     },
     {
       "id": "PROFILING",
       "term": "Профилирование",
-      "aliases": ["PROFILING", "ПРОФИЛИРОВАНИЕ"],
+      "aliases": [
+        "PROFILING",
+        "ПРОФИЛИРОВАНИЕ"
+      ],
       "category": "method",
-      "definition": "Измерение времени отклика, пропускной способности и состояния цикла событий на работающем приложении. Нужно, чтобы отличить блокирующий вызов внутри цикла от медленного SQL и от утечки соединений, которая видна только на прогоне 30–60 минут.",
+      "definition": "Измерение числа вызовов функций и времени их выполнения. Помогает найти дорогие участки кода. Для анализа ожидания базы результаты сопоставляют с длительностью SQL-запросов.",
       "sources": [
-        {"title": "Пантюк П. А. Профилирование асинхронного FastAPI-приложения // Информационные технологии. 2024. № 3", "url": "https://scholar.google.com/scholar?q=%D0%9F%D0%B0%D0%BD%D1%82%D1%8E%D0%BA+%D0%9F%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5+%D0%B0%D1%81%D0%B8%D0%BD%D1%85%D1%80%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE+FastAPI"}
+        {
+          "title": "Python • Profilers",
+          "url": "https://docs.python.org/3/library/profile.html"
+        }
       ]
     },
     {
       "id": "MICROSERVICE",
       "term": "Микросервисная архитектура",
-      "aliases": ["MICROSERVICE", "МИКРОСЕРВИС"],
+      "aliases": [
+        "MICROSERVICE",
+        "МИКРОСЕРВИС"
+      ],
       "category": "architecture",
-      "definition": "Разбиение системы на независимые сервисы со своими API. Задержка доступа к СУБД здесь складывается по цепочке вызовов, поэтому выбор драйвера влияет не на один процесс, а на весь путь запроса. FastAPI в таких системах используют вместе с асинхронными драйверами реляционных и NoSQL баз.",
+      "definition": "Подход, при котором приложение разделено на независимо развёртываемые сервисы. Время ответа может включать ожидание нескольких сетевых вызовов.",
       "sources": [
-        {"title": "Tragura S. J. C. Building Python Microservices with FastAPI. Packt, 2022", "url": "https://www.packtpub.com/en-us/product/building-python-microservices-with-fastapi/9781803245964"},
-        {"title": "Kleppmann M. Designing Data-Intensive Applications. O'Reilly, 2017", "url": "https://dataintensive.net"}
+        {
+          "title": "Kleppmann M. Designing Data-Intensive Applications. O'Reilly, 2017",
+          "url": "https://dataintensive.net"
+        }
       ]
     },
     {
       "id": "HORIZONTAL-SCALING",
       "term": "Горизонтальное масштабирование",
-      "aliases": ["HORIZONTAL SCALING"],
+      "aliases": [
+        "HORIZONTAL SCALING"
+      ],
       "category": "architecture",
-      "definition": "Рост производительности за счёт добавления экземпляров сервиса, а не усиления одного сервера. Имеет смысл, когда один экземпляр не упирается в блокировку цикла событий. Синхронный драйвер в async-приложении ограничивает экземпляр раньше, чем кончаются CPU и память.",
+      "definition": "Увеличение числа экземпляров сервиса для распределения нагрузки. Если каждый экземпляр имеет собственный пул, необходимо учитывать общий лимит подключений к базе.",
       "sources": [
-        {"title": "Kleppmann M. Designing Data-Intensive Applications. O'Reilly, 2017", "url": "https://dataintensive.net"}
+        {
+          "title": "Kleppmann M. Designing Data-Intensive Applications. O'Reilly, 2017",
+          "url": "https://dataintensive.net"
+        }
       ]
     },
     {
       "id": "DEPENDS",
       "term": "Depends",
       "category": "framework",
-      "definition": "Механизм внедрения зависимостей FastAPI. Через него на время запроса открывают и закрывают сессию базы, чтобы соединение вернулось в пул и не утекло при исключении. Ошибка в зависимости оставляет соединение занятым и под нагрузкой приводит к исчерпанию пула.",
+      "definition": "Механизм объявления зависимостей FastAPI. Например, зависимость с yield может выдать сессию базы данных обработчику и закрыть её в блоке finally.",
       "sources": [
-        {"title": "FastAPI Documentation. Dependencies", "url": "https://fastapi.tiangolo.com/tutorial/dependencies/"}
+        {
+          "title": "FastAPI Documentation. Dependencies",
+          "url": "https://fastapi.tiangolo.com/tutorial/dependencies/"
+        }
       ]
     },
     {
       "id": "DAPHNE",
       "term": "Daphne",
       "category": "framework",
-      "definition": "ASGI-сервер проекта Django Channels. Вместе с Uvicorn и Hypercorn входит в сравнение серверов для FastAPI: реализация протокола одна, а пропускная способность и расход памяти различаются. Для типичного FastAPI-сервиса Daphne реже оказывается быстрее Uvicorn.",
+      "definition": "ASGI-сервер проекта Django Channels для HTTP и WebSocket. Может обслуживать приложения, совместимые с ASGI.",
       "sources": [
-        {"title": "Daphne. Django Channels", "url": "https://github.com/django/daphne"},
-        {"title": "Novikau A. Evaluative Comparison of ASGI Web Servers // IJSEA. 2024. Vol. 13, Iss. 3", "url": "https://ijsea.com/archive/volume13/issue3/IJSEA13031007.pdf"}
+        {
+          "title": "Daphne",
+          "url": "https://github.com/django/daphne"
+        }
       ]
     },
     {
       "id": "SQLMODEL",
       "term": "SQLModel",
       "category": "framework",
-      "definition": "Библиотека поверх SQLAlchemy и Pydantic для описания таблиц и схем запроса одним классом. Асинхронный доступ к базе при этом остаётся задачей драйвера: SQLModel не снимает блокировку цикла событий, если под ним синхронный движок.",
+      "definition": "Библиотека для описания моделей данных на основе SQLAlchemy и Pydantic. Одно описание модели можно использовать для таблицы и проверки данных.",
       "sources": [
-        {"title": "SQLModel Documentation", "url": "https://sqlmodel.tiangolo.com/"}
+        {
+          "title": "SQLModel Documentation",
+          "url": "https://sqlmodel.tiangolo.com/"
+        }
       ]
     },
     {
       "id": "ORM",
       "term": "ORM",
-      "aliases": ["OBJECT RELATIONAL MAPPING"],
+      "aliases": [
+        "OBJECT RELATIONAL MAPPING"
+      ],
       "category": "framework",
-      "definition": "Object-relational mapping — слой, который переводит строки базы в объекты Python. В FastAPI это обычно SQLAlchemy. ORM добавляет накладные расходы на сборку объектов, но не заменяет драйвер: асинхронность определяется строкой подключения, например postgresql+asyncpg.",
+      "definition": "Объектно-реляционное отображение связывает классы с таблицами, а объекты со строками. При измерениях важно учитывать затраты на создание объектов из результатов SQL.",
       "sources": [
-        {"title": "SQLAlchemy 2.0 Documentation. AsyncIO", "url": "https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html"}
+        {
+          "title": "SQLAlchemy 2.0 Documentation. AsyncIO",
+          "url": "https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html"
+        }
       ]
     },
     {
       "id": "PYDANTIC",
       "term": "Pydantic",
-      "aliases": ["СЕРИАЛИЗАЦИЯ", "SERIALIZATION"],
+      "aliases": [
+        "СЕРИАЛИЗАЦИЯ",
+        "SERIALIZATION"
+      ],
       "category": "framework",
-      "definition": "Библиотека проверки и сериализации данных, на которой FastAPI строит тела запросов и ответов. При больших JSON проверка схемы занимает заметную долю времени ответа и не зависит от того, синхронный драйвер или асинхронный. Её учитывают отдельно, чтобы не приписать эту задержку базе.",
+      "definition": "Библиотека проверки и сериализации данных на основе аннотаций типов Python. FastAPI использует её для обработки моделей запросов и ответов.",
       "sources": [
-        {"title": "Pydantic Documentation", "url": "https://docs.pydantic.dev/latest/"}
+        {
+          "title": "Pydantic Documentation",
+          "url": "https://docs.pydantic.dev/latest/"
+        }
       ]
     },
     {
       "id": "DB-API",
       "term": "DB-API",
-      "aliases": ["PEP 249", "PEP249"],
+      "aliases": [
+        "PEP 249",
+        "PEP249"
+      ],
       "category": "architecture",
-      "definition": "PEP 249 — общий синхронный интерфейс драйверов Python: connect, cursor, execute, fetch. psycopg2, mysqlclient и sqlite3 ему следуют и блокируют вызвавший поток до ответа базы. Асинхронные драйверы этот контракт не соблюдают, поэтому их нельзя подставить в код, написанный под DB-API, без обёртки.",
+      "definition": "Спецификация PEP 249 для доступа к базам данных из Python. Описывает соединения, курсоры, выполнение команд и обработку ошибок.",
       "sources": [
-        {"title": "PEP 249 – Python Database API Specification v2.0", "url": "https://peps.python.org/pep-0249/"}
+        {
+          "title": "PEP 249 – Python Database API Specification v2.0",
+          "url": "https://peps.python.org/pep-0249/"
+        }
       ]
     },
     {
       "id": "LIBPQ",
       "term": "libpq",
       "category": "architecture",
-      "definition": "Клиентская библиотека PostgreSQL на C. psycopg2 вызывает её синхронно. asyncpg протокол PostgreSQL реализует сам и libpq не использует, поэтому не ждёт ответа внутри цикла событий и меньше копирует данные между C и Python.",
+      "definition": "Клиентская библиотека PostgreSQL на C. Предоставляет функции подключения и выполнения SQL, в том числе асинхронные операции.",
       "sources": [
-        {"title": "PostgreSQL Documentation. libpq", "url": "https://www.postgresql.org/docs/current/libpq.html"},
-        {"title": "asyncpg documentation", "url": "https://magicstack.github.io/asyncpg/current/"}
+        {
+          "title": "PostgreSQL Documentation. libpq",
+          "url": "https://www.postgresql.org/docs/current/libpq.html"
+        },
+        {
+          "title": "asyncpg documentation",
+          "url": "https://magicstack.github.io/asyncpg/current/"
+        }
       ]
     },
     {
       "id": "PGBOUNCER",
       "term": "PgBouncer",
-      "aliases": ["PG BOUNCER"],
+      "aliases": [
+        "PG BOUNCER"
+      ],
       "category": "architecture",
-      "definition": "Внешний пул соединений PostgreSQL. Стоит между приложением и сервером базы и ограничивает число настоящих сессий. Для asyncpg важен режим пула: transaction pooling несовместим с подготовленными запросами, которые asyncpg держит на соединении, и их приходится отключать.",
+      "definition": "Внешний пул соединений PostgreSQL. В режиме транзакций серверное соединение закрепляется за клиентом на время транзакции. Поддержка именованных подготовленных выражений протокола зависит от настройки max_prepared_statements.",
       "sources": [
-        {"title": "PgBouncer documentation", "url": "https://www.pgbouncer.org/"}
+        {
+          "title": "PgBouncer • Features",
+          "url": "https://www.pgbouncer.org/features.html"
+        }
       ]
     },
     {
       "id": "PERCENTILE",
       "term": "Процентиль",
-      "aliases": ["P50", "P95", "P99", "PERCENTILE"],
+      "aliases": [
+        "P50",
+        "P95",
+        "P99",
+        "PERCENTILE"
+      ],
       "category": "metric",
-      "definition": "Значение, ниже которого укладывается заданная доля наблюдений. p50 — типичный ответ, p95 и p99 — медленный хвост. Для сравнения драйверов хвост важнее среднего: блокировка цикла событий и ожидание свободного соединения из пула проявляются именно в p95 и p99.",
+      "definition": "Значение, ниже которого или на уровне которого находится заданная доля наблюдений. Если p95 равен 240 мс, как минимум 95 % измеренных задержек не превышают 240 мс.",
       "sources": [
-        {"title": "Gregg B. Systems Performance: Enterprise and the Cloud. 2nd ed. Pearson, 2020", "url": "https://www.brendangregg.com/sysperfbook.html"}
+        {
+          "title": "Python • Quantiles",
+          "url": "https://docs.python.org/3/library/statistics.html"
+        }
       ]
     },
     {
       "id": "TO-THREAD",
       "term": "Вынос в поток",
-      "aliases": ["RUN IN EXECUTOR", "TO THREAD", "ASYNCIO TO THREAD"],
+      "aliases": [
+        "RUN IN EXECUTOR",
+        "TO THREAD",
+        "ASYNCIO TO THREAD"
+      ],
       "category": "runtime",
-      "definition": "Запуск блокирующей функции в отдельном потоке через asyncio.to_thread, чтобы цикл событий продолжал принимать запросы. Так aiosqlite прячет синхронный sqlite3. Для PostgreSQL и MySQL это запасной путь: поток всё равно занят на время запроса, и при сотнях соединений потоков становится больше, чем при нативном асинхронном драйвере.",
+      "definition": "Выполнение блокирующей функции в отдельном потоке. Например, await asyncio.to_thread(fn) позволяет дождаться результата fn без блокировки потока цикла событий.",
       "sources": [
-        {"title": "Python documentation. asyncio.to_thread", "url": "https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread"}
+        {
+          "title": "Python documentation. asyncio.to_thread",
+          "url": "https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread"
+        }
+      ]
+    },
+    {
+      "id": "POSTGRESQL",
+      "term": "PostgreSQL",
+      "category": "architecture",
+      "definition": "Объектно-реляционная СУБД. В исследовании к одной базе PostgreSQL можно подключить asyncpg и psycopg2, сохранив одинаковые данные и SQL-запросы.",
+      "sources": [
+        {
+          "title": "PostgreSQL · документация",
+          "url": "https://www.postgresql.org/about/"
+        }
+      ]
+    },
+    {
+      "id": "MYSQL",
+      "term": "MySQL",
+      "category": "architecture",
+      "definition": "Реляционная СУБД с клиент-серверной архитектурой. Для сравнения способов доступа к ней используются aiomysql и mysqlclient.",
+      "sources": [
+        {
+          "title": "MySQL · документация",
+          "url": "https://dev.mysql.com/doc/refman/8.4/en/what-is-mysql.html"
+        }
+      ]
+    },
+    {
+      "id": "SQLITE",
+      "term": "SQLite",
+      "category": "architecture",
+      "definition": "Встраиваемая СУБД. Код базы выполняется в процессе приложения без отдельного сервера. Это отличает такой сценарий от сетевого доступа к PostgreSQL и MySQL.",
+      "sources": [
+        {
+          "title": "SQLite · документация",
+          "url": "https://www.sqlite.org/about.html"
+        }
+      ]
+    },
+    {
+      "id": "CRUD",
+      "term": "CRUD",
+      "category": "method",
+      "definition": "Четыре базовые операции над данными — создание, чтение, изменение и удаление. В нагрузочном сценарии задают долю каждой операции.",
+      "sources": [
+        {
+          "title": "CRUD · документация",
+          "url": "https://www.mongodb.com/docs/manual/crud/"
+        }
+      ]
+    },
+    {
+      "id": "TIMEOUT",
+      "term": "Тайм-аут",
+      "category": "metric",
+      "definition": "Предельное время ожидания операции. При анализе ошибок важно различать истечение времени ожидания соединения и превышение лимита выполнения запроса.",
+      "sources": [
+        {
+          "title": "Тайм-аут · документация",
+          "url": "https://docs.sqlalchemy.org/en/20/errors.html"
+        }
+      ]
+    },
+    {
+      "id": "CONCURRENCY",
+      "term": "Конкурентность",
+      "category": "runtime",
+      "definition": "Выполнение нескольких задач с перекрывающимися интервалами времени. Пока один запрос ожидает данные, другой может продолжать работу в том же потоке.",
+      "sources": [
+        {
+          "title": "Конкурентность · документация",
+          "url": "https://fastapi.tiangolo.com/async/"
+        }
+      ]
+    },
+    {
+      "id": "TASK",
+      "term": "Задача asyncio",
+      "category": "runtime",
+      "definition": "Объект Task планирует выполнение корутины в цикле событий и позволяет получить результат, дождаться завершения или запросить отмену.",
+      "sources": [
+        {
+          "title": "Задача asyncio · документация",
+          "url": "https://docs.python.org/3/library/asyncio-task.html"
+        }
       ]
     }
   ],
   "edges": [
-    {"from": "FASTAPI", "to": "ASGI", "label": "запускается через"},
-    {"from": "FASTAPI", "to": "ASYNC-AWAIT", "label": "опирается на"},
-    {"from": "FASTAPI", "to": "DEPENDS", "label": "управляет сессией"},
-    {"from": "ASGI", "to": "UVICORN", "label": "реализация"},
-    {"from": "ASGI", "to": "HYPERCORN", "label": "реализация"},
-    {"from": "ASYNC-AWAIT", "to": "COROUTINE", "label": "описывает"},
-    {"from": "COROUTINE", "to": "ASYNCIO", "label": "исполняется в"},
-    {"from": "ASYNCIO", "to": "EVENT-LOOP", "label": "содержит"},
-    {"from": "EVENT-LOOP", "to": "NONBLOCKING-IO", "label": "требует"},
-    {"from": "EVENT-LOOP", "to": "BLOCKING-IO", "label": "останавливается из-за"},
-    {"from": "NONBLOCKING-IO", "to": "IO-BOUND", "label": "выгодно при"},
-    {"from": "BLOCKING-IO", "to": "CPU-BOUND", "label": "допустимо при"},
-    {"from": "ASYNCPG", "to": "NONBLOCKING-IO", "label": "обеспечивает"},
-    {"from": "AIOMYSQL", "to": "NONBLOCKING-IO", "label": "обеспечивает"},
-    {"from": "AIOSQLITE", "to": "SQLITE3", "label": "вызывает в фоновом потоке"},
-    {"from": "PSYCOPG2", "to": "BLOCKING-IO", "label": "выполняет"},
-    {"from": "MYSQLCLIENT", "to": "BLOCKING-IO", "label": "выполняет"},
-    {"from": "SQLITE3", "to": "BLOCKING-IO", "label": "выполняет"},
-    {"from": "AIOMYSQL", "to": "PYMYSQL", "label": "основан на"},
-    {"from": "ASYNCPG", "to": "PSYCOPG2", "label": "асинхронная альтернатива"},
-    {"from": "AIOMYSQL", "to": "MYSQLCLIENT", "label": "асинхронная альтернатива"},
-    {"from": "AIOSQLITE", "to": "SQLITE3", "label": "асинхронная альтернатива"},
-    {"from": "ASYNCPG", "to": "BINARY-PROTOCOL", "label": "использует"},
-    {"from": "ASYNCPG", "to": "CYTHON", "label": "частично написан на"},
-    {"from": "ASYNCPG", "to": "PREPARED-STATEMENT", "label": "кэширует"},
-    {"from": "ASYNCPG", "to": "CONNECTION-POOL", "label": "содержит"},
-    {"from": "AIOMYSQL", "to": "CONNECTION-POOL", "label": "содержит"},
-    {"from": "AIOMYSQL", "to": "TRANSACTION", "label": "фиксирует явно"},
-    {"from": "SQLALCHEMY", "to": "ASYNCPG", "label": "движок postgresql+"},
-    {"from": "SQLALCHEMY", "to": "AIOMYSQL", "label": "движок mysql+"},
-    {"from": "SQLALCHEMY", "to": "AIOSQLITE", "label": "движок sqlite+"},
-    {"from": "DEPENDS", "to": "CONNECTION-POOL", "label": "возвращает соединение в"},
-    {"from": "CONNECTION-POOL", "to": "POOL-EXHAUSTION", "label": "при перегрузе даёт"},
-    {"from": "LATENCY", "to": "EVENT-LOOP", "label": "растёт при блокировке"},
-    {"from": "THROUGHPUT", "to": "NONBLOCKING-IO", "label": "растёт за счёт"},
-    {"from": "CPU-UTILIZATION", "to": "CYTHON", "label": "снижается за счёт"},
-    {"from": "LOCUST", "to": "LATENCY", "label": "измеряет"},
-    {"from": "LOCUST", "to": "THROUGHPUT", "label": "измеряет"},
-    {"from": "PROFILING", "to": "EVENT-LOOP", "label": "ищет блокировки"},
-    {"from": "MICROSERVICE", "to": "FASTAPI", "label": "часто строится на"},
-    {"from": "HORIZONTAL-SCALING", "to": "THROUGHPUT", "label": "наращивает"},
-    {"from": "FASTAPI", "to": "ASYNCPG", "label": "предпочтителен с"},
-    {"from": "IO-BOUND", "to": "ASYNCPG", "label": "раскрывает"},
-    {"from": "ASGI", "to": "DAPHNE", "label": "реализация"},
-    {"from": "SQLMODEL", "to": "SQLALCHEMY", "label": "построен на"},
-    {"from": "SQLMODEL", "to": "PYDANTIC", "label": "построен на"},
-    {"from": "FASTAPI", "to": "PYDANTIC", "label": "проверяет данные через"},
-    {"from": "ORM", "to": "SQLALCHEMY", "label": "в проекте это"},
-    {"from": "PYDANTIC", "to": "LATENCY", "label": "добавляет к"},
-    {"from": "DB-API", "to": "PSYCOPG2", "label": "контракт для"},
-    {"from": "DB-API", "to": "BLOCKING-IO", "label": "подразумевает"},
-    {"from": "PSYCOPG2", "to": "LIBPQ", "label": "вызывает"},
-    {"from": "ASYNCPG", "to": "LIBPQ", "label": "обходится без"},
-    {"from": "PGBOUNCER", "to": "CONNECTION-POOL", "label": "внешний аналог"},
-    {"from": "PGBOUNCER", "to": "PREPARED-STATEMENT", "label": "конфликтует с"},
-    {"from": "PERCENTILE", "to": "LATENCY", "label": "описывает хвост"},
-    {"from": "LOCUST", "to": "PERCENTILE", "label": "считает"},
-    {"from": "TO-THREAD", "to": "BLOCKING-IO", "label": "прячет"},
-    {"from": "AIOSQLITE", "to": "TO-THREAD", "label": "использует"}
+    {
+      "from": "FASTAPI",
+      "to": "ASGI",
+      "label": "реализует интерфейс"
+    },
+    {
+      "from": "FASTAPI",
+      "to": "ASYNC-AWAIT",
+      "label": "опирается на"
+    },
+    {
+      "from": "FASTAPI",
+      "to": "DEPENDS",
+      "label": "внедряет зависимости через"
+    },
+    {
+      "from": "ASGI",
+      "to": "UVICORN",
+      "label": "поддерживается сервером"
+    },
+    {
+      "from": "ASGI",
+      "to": "HYPERCORN",
+      "label": "поддерживается сервером"
+    },
+    {
+      "from": "ASYNC-AWAIT",
+      "to": "COROUTINE",
+      "label": "описывает"
+    },
+    {
+      "from": "COROUTINE",
+      "to": "ASYNCIO",
+      "label": "исполняется в"
+    },
+    {
+      "from": "ASYNCIO",
+      "to": "EVENT-LOOP",
+      "label": "содержит"
+    },
+    {
+      "from": "EVENT-LOOP",
+      "to": "NONBLOCKING-IO",
+      "label": "обслуживает"
+    },
+    {
+      "from": "EVENT-LOOP",
+      "to": "BLOCKING-IO",
+      "label": "может задерживаться из-за"
+    },
+    {
+      "from": "NONBLOCKING-IO",
+      "to": "IO-BOUND",
+      "label": "выгодно при"
+    },
+    {
+      "from": "CPU-BOUND",
+      "to": "EVENT-LOOP",
+      "label": "может задерживать"
+    },
+    {
+      "from": "ASYNCPG",
+      "to": "NONBLOCKING-IO",
+      "label": "обеспечивает"
+    },
+    {
+      "from": "AIOMYSQL",
+      "to": "NONBLOCKING-IO",
+      "label": "обеспечивает"
+    },
+    {
+      "from": "AIOSQLITE",
+      "to": "SQLITE3",
+      "label": "вызывает в фоновом потоке"
+    },
+    {
+      "from": "PSYCOPG2",
+      "to": "BLOCKING-IO",
+      "label": "выполняет"
+    },
+    {
+      "from": "MYSQLCLIENT",
+      "to": "BLOCKING-IO",
+      "label": "выполняет"
+    },
+    {
+      "from": "SQLITE3",
+      "to": "BLOCKING-IO",
+      "label": "выполняет"
+    },
+    {
+      "from": "AIOMYSQL",
+      "to": "PYMYSQL",
+      "label": "основан на"
+    },
+    {
+      "from": "ASYNCPG",
+      "to": "PSYCOPG2",
+      "label": "асинхронная альтернатива"
+    },
+    {
+      "from": "AIOMYSQL",
+      "to": "MYSQLCLIENT",
+      "label": "асинхронная альтернатива"
+    },
+    {
+      "from": "AIOSQLITE",
+      "to": "SQLITE3",
+      "label": "асинхронная альтернатива"
+    },
+    {
+      "from": "ASYNCPG",
+      "to": "BINARY-PROTOCOL",
+      "label": "использует"
+    },
+    {
+      "from": "ASYNCPG",
+      "to": "CYTHON",
+      "label": "частично написан на"
+    },
+    {
+      "from": "ASYNCPG",
+      "to": "PREPARED-STATEMENT",
+      "label": "кэширует"
+    },
+    {
+      "from": "ASYNCPG",
+      "to": "CONNECTION-POOL",
+      "label": "содержит"
+    },
+    {
+      "from": "AIOMYSQL",
+      "to": "CONNECTION-POOL",
+      "label": "содержит"
+    },
+    {
+      "from": "AIOMYSQL",
+      "to": "TRANSACTION",
+      "label": "фиксирует явно"
+    },
+    {
+      "from": "SQLALCHEMY",
+      "to": "ASYNCPG",
+      "label": "поддерживает драйвер"
+    },
+    {
+      "from": "SQLALCHEMY",
+      "to": "AIOMYSQL",
+      "label": "поддерживает драйвер"
+    },
+    {
+      "from": "SQLALCHEMY",
+      "to": "AIOSQLITE",
+      "label": "поддерживает драйвер"
+    },
+    {
+      "from": "DEPENDS",
+      "to": "CONNECTION-POOL",
+      "label": "помогает получить ресурс из"
+    },
+    {
+      "from": "CONNECTION-POOL",
+      "to": "POOL-EXHAUSTION",
+      "label": "при нехватке соединений"
+    },
+    {
+      "from": "LATENCY",
+      "to": "EVENT-LOOP",
+      "label": "растёт при блокировке"
+    },
+    {
+      "from": "THROUGHPUT",
+      "to": "NONBLOCKING-IO",
+      "label": "может вырасти благодаря"
+    },
+    {
+      "from": "PROFILING",
+      "to": "CPU-UTILIZATION",
+      "label": "помогает объяснить"
+    },
+    {
+      "from": "LOCUST",
+      "to": "LATENCY",
+      "label": "измеряет"
+    },
+    {
+      "from": "LOCUST",
+      "to": "THROUGHPUT",
+      "label": "измеряет"
+    },
+    {
+      "from": "PROFILING",
+      "to": "EVENT-LOOP",
+      "label": "ищет блокировки"
+    },
+    {
+      "from": "MICROSERVICE",
+      "to": "FASTAPI",
+      "label": "часто строится на"
+    },
+    {
+      "from": "HORIZONTAL-SCALING",
+      "to": "THROUGHPUT",
+      "label": "может увеличить"
+    },
+    {
+      "from": "FASTAPI",
+      "to": "ASYNCPG",
+      "label": "может работать с"
+    },
+    {
+      "from": "IO-BOUND",
+      "to": "ASYNCPG",
+      "label": "пример драйвера для такой нагрузки"
+    },
+    {
+      "from": "ASGI",
+      "to": "DAPHNE",
+      "label": "поддерживается сервером"
+    },
+    {
+      "from": "SQLMODEL",
+      "to": "SQLALCHEMY",
+      "label": "построен на"
+    },
+    {
+      "from": "SQLMODEL",
+      "to": "PYDANTIC",
+      "label": "построен на"
+    },
+    {
+      "from": "FASTAPI",
+      "to": "PYDANTIC",
+      "label": "проверяет данные через"
+    },
+    {
+      "from": "ORM",
+      "to": "SQLALCHEMY",
+      "label": "реализовано в"
+    },
+    {
+      "from": "PYDANTIC",
+      "to": "LATENCY",
+      "label": "может увеличивать"
+    },
+    {
+      "from": "DB-API",
+      "to": "PSYCOPG2",
+      "label": "контракт для"
+    },
+    {
+      "from": "DB-API",
+      "to": "SQLITE3",
+      "label": "описывает интерфейс для"
+    },
+    {
+      "from": "PSYCOPG2",
+      "to": "LIBPQ",
+      "label": "вызывает"
+    },
+    {
+      "from": "ASYNCPG",
+      "to": "LIBPQ",
+      "label": "обходится без"
+    },
+    {
+      "from": "PGBOUNCER",
+      "to": "CONNECTION-POOL",
+      "label": "реализует"
+    },
+    {
+      "from": "PGBOUNCER",
+      "to": "PREPARED-STATEMENT",
+      "label": "условно поддерживает"
+    },
+    {
+      "from": "PERCENTILE",
+      "to": "LATENCY",
+      "label": "характеризует распределение"
+    },
+    {
+      "from": "LOCUST",
+      "to": "PERCENTILE",
+      "label": "считает"
+    },
+    {
+      "from": "TO-THREAD",
+      "to": "BLOCKING-IO",
+      "label": "выносит из цикла"
+    },
+    {
+      "from": "AIOSQLITE",
+      "to": "TO-THREAD",
+      "label": "применяет принцип"
+    },
+    {
+      "from": "PSYCOPG2",
+      "to": "POSTGRESQL",
+      "label": "подключается к"
+    },
+    {
+      "from": "AIOMYSQL",
+      "to": "MYSQL",
+      "label": "подключается к"
+    },
+    {
+      "from": "SQLITE3",
+      "to": "SQLITE",
+      "label": "предоставляет доступ к"
+    },
+    {
+      "from": "LOCUST",
+      "to": "CRUD",
+      "label": "воспроизводит сценарии"
+    },
+    {
+      "from": "POOL-EXHAUSTION",
+      "to": "TIMEOUT",
+      "label": "может вызвать"
+    },
+    {
+      "from": "ASYNCIO",
+      "to": "CONCURRENCY",
+      "label": "поддерживает"
+    },
+    {
+      "from": "ASYNCIO",
+      "to": "TASK",
+      "label": "планирует выполнение"
+    },
+    {
+      "from": "ASYNCPG",
+      "to": "POSTGRESQL",
+      "label": "подключается к"
+    },
+    {
+      "from": "MYSQLCLIENT",
+      "to": "MYSQL",
+      "label": "подключается к"
+    },
+    {
+      "from": "AIOSQLITE",
+      "to": "SQLITE",
+      "label": "предоставляет доступ к"
+    },
+    {
+      "from": "TASK",
+      "to": "COROUTINE",
+      "label": "выполняет"
+    },
+    {
+      "from": "LOCUST",
+      "to": "CONCURRENCY",
+      "label": "моделирует"
+    }
   ]
 }

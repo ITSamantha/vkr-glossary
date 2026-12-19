@@ -30,7 +30,7 @@ function sendJson(res, status, payload) {
 }
 
 function lookup(raw) {
-  const key = decodeURIComponent(raw).trim().toUpperCase();
+  const key = raw.trim().toUpperCase();
   if (!key) return null;
   return byKey.get(key) || null;
 }
@@ -62,7 +62,7 @@ function serveStatic(res, pathname) {
 
 const handler = (request, response) => {
   const u = url.parse(request.url);
-  const pathname = decodeURIComponent(u.pathname || '/');
+  let pathname;  try {    pathname = decodeURIComponent(u.pathname || '/');  } catch {    return send(response, 400, 'Invalid URL', 'text/plain');  }  if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {    response.setHeader('Allow', 'GET, HEAD, OPTIONS');    return send(response, 405, 'Method not allowed', 'text/plain');  }
 
   if (request.method === 'OPTIONS') {
     response.writeHead(204, {
@@ -119,7 +119,6 @@ const handler = (request, response) => {
 
   if (
     pathname === '/' ||
-    pathname.startsWith('/assets/') ||
     pathname === '/app.js' ||
     pathname === '/styles.css' ||
     pathname === '/favicon.svg'

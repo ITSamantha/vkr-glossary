@@ -1,48 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Глоссарий ВКР · асинхронные драйверы FastAPI</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/styles.css?v=8" />
-</head>
-<body>
-  <header class="top">
-    <div>
-      <p class="kicker">ИТМО, ПИиКТ. Глоссарий ВКР</p>
-      <h1>Асинхронные драйверы и производительность FastAPI</h1>
-    </div>
-    <form class="search" role="search">
-      <label class="sr" for="q">Поиск термина</label>
-      <input id="q" type="search" placeholder="Поиск" autocomplete="off" />
-    </form>
-  </header>
-
-  <div class="layout">
-    <aside class="list" id="list" aria-label="Список терминов"></aside>
-    <main class="stage">
-      <div class="stage-bar">
-        <p id="topic"></p>
-        <div class="legend" id="legend"></div>
-      </div>
-      <div class="map-wrap">
-        <svg id="map" role="img" aria-label="Семантический граф терминов"></svg>
-      </div>
-      <p class="hint">Карта от темы к группам и терминам. Щелчок показывает определение, связи и источники.</p>
-    </main>
-    <article class="card" id="card" hidden>
-    <button class="close" id="close" type="button">Закрыть</button>
-    <p class="eyebrow" id="card-cat"></p>
-    <h2 id="card-title"></h2>
-    <p class="def" id="card-def"></p>
-    <h3>Связи</h3>
-    <ul class="rels" id="card-rels"></ul>
-    <h3>Источники определений</h3>
-    <ul class="sources" id="card-sources"></ul>
-    <p class="api">Текст определения: <a id="card-api" href="/FASTAPI">/FASTAPI</a></p>
-    </article>
-  </div>
-  <script src="/app.js?v=8"></script>
-</body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Глоссарий ВКР · FastAPI</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/styles.css?v=10">
+<header><strong>ИТМО <span>/</span> Глоссарий ВКР</strong><h1></h1></header>
+<main>
+<aside>
+<h2>Термины <small id="count"></small></h2>
+<input type="search" aria-label="Поиск термина" placeholder="Поиск по словарю">
+<nav aria-label="Термины"></nav>
+</aside>
+<section>
+<h2>Карта связей</h2>
+<div id="canvas"><div id="map"><svg aria-hidden="true"></svg><b id="hub"></b><div id="branches"></div></div></div>
+<footer>Стрелка показывает направление связи. Выберите понятие, чтобы раскрыть его связи.</footer>
+</section>
+<article aria-live="polite"></article>
+</main>
+<script src="/app.js?v=10"></script>
 </html>

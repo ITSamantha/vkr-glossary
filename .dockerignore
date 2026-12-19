@@ -2,3 +2,4 @@
 *.md
 render.yaml
 docker-compose.yml
+*.png
