@@ -43,7 +43,7 @@ async function start() {
 
   function draw() {
     const svg = $('svg');
-    svg.innerHTML = '<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#985532"/></marker></defs>';
+    svg.innerHTML = '<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#756c60"/></marker></defs>';
     const x = hub.offsetLeft + hub.offsetWidth;
     const items = [...branches.children];
     items.forEach((a, i) => {
