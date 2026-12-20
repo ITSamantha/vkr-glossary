@@ -1,97 +1,125 @@
 :root {
-  --paper: #fff;
-  --ink: #252525;
-  --muted: #67635e;
+  --ink: #26241f;
+  --muted: #71695e;
   --rule: #e6e1d9;
-  --accent: #292724;
+  --accent: #795121;
+  --cream: #f8f5ee;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
 * { box-sizing: border-box }
 body {
   margin: 0;
-  background: var(--paper);
+  background: white;
   color: var(--ink);
-  font: 15px/1.5 -apple-system, Arial, sans-serif;
+  font: 15px/1.5 var(--font);
   display: flex;
   flex-direction: column;
   height: 100dvh;
 }
 header, main {
   display: grid;
-  grid-template-columns: clamp(245px,21vw,320px) 1fr clamp(285px,25vw,390px);
+  grid-template-columns: clamp(245px,21vw,322px) minmax(0,1fr) clamp(284px,25vw,400px);
 }
-header { align-items: center; padding: 22px 0; border-bottom: 1px solid var(--rule) }
-strong { padding-left: 24px; color: var(--accent); font: 600 16px var(--font) }
-strong span { margin: 0 5px; font-weight: normal }
-h1 { grid-column: 2/-1; margin: 0 26px; font: 500 17px/1.4 var(--font) }
+header { align-items: center; padding: 18px 0; border-bottom: 1px solid var(--rule) }
+a { color: inherit; overflow-wrap: anywhere }
+.brand { display: flex; gap: 12px; padding-left: 24px; align-items: center; font-weight: 650; font-size: 19px; letter-spacing: -.5px; text-decoration: none }
+header span { text-align: right; padding-right: 32px; font-size: 14px; font-weight: 600 }
+header i { margin: 0 7px; color: #b6a48b; font-style: normal }
+h1 { margin: 0 32px; max-width: 610px; font: 400 15px/1.35 var(--font); color: #524d45; text-wrap: balance }
 main { flex: 1; min-height: 0 }
 aside, section { display: flex; flex-direction: column; min-height: 0 }
-aside { padding: 23px 15px 0 }
-h2 { font: 600 18px/1.3 var(--font); margin: 0 9px }
-small { color: var(--muted); font: 13px/1.4 -apple-system, Arial, sans-serif }
-#count { margin-left: 5px; vertical-align: middle; font-variant-numeric: tabular-nums }
-input {
-  margin: 12px 9px 0;
+aside { padding: 26px 14px 0 }
+h2 { font: 600 19px/1.3 var(--font); letter-spacing: -.45px; margin: 0 }
+aside h2 { margin: 0 10px; display: flex; justify-content: space-between; align-items: baseline }
+small { color: var(--muted); font: 13px/1.4 var(--font); letter-spacing: normal }
+#count { font-variant-numeric: tabular-nums; font-size: 15px }
+.search {
+  margin: 17px 9px 5px;
   padding: 9px 0;
-  border: 0;
-  border-radius: 0;
   border-bottom: 1px solid #d7d1c6;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  width: calc(100% - 18px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
 }
+.search:focus-within { border-color: var(--accent) }
+input { min-width: 0; flex: 1; padding: 0; border: 0; background: transparent; color: var(--ink); font: 14px var(--font) }
 input::placeholder { color: var(--muted) }
+kbd { font: 13px/1.4 var(--font); color: var(--muted); border: 1px solid var(--rule); padding: 0 6px; border-radius: 4px }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
-nav, article, #canvas { overflow: auto; scrollbar-color: var(--rule) transparent }
+input:focus-visible { outline: none }
+nav, article, #canvas { overflow: auto; scrollbar-color: var(--rule) transparent; scrollbar-width: thin }
 nav { position: relative; padding-bottom: 24px }
-h3 { margin: 24px 9px 7px; color: var(--muted); font-size: 13px }
-a { display: block; color: inherit; overflow-wrap: anywhere }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 10px 9px; color: #595348; font-size: 13px; font-weight: 600; cursor: pointer; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after { content: ''; width: 6px; height: 6px; flex: none; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); margin-right: 3px }
+details[open] summary::after { transform: rotate(45deg) }
 nav a, #branches a { text-decoration: none }
-nav a { display: flex; align-items: center; gap: 11px; font-size: 14px; padding: 6px 10px }
-nav a::before { content: ''; flex: none; width: 5px; height: 5px; background: #b7a58d; border-radius: 50% }
-nav a:hover { background: var(--paper); text-decoration: underline }
-nav a[aria-current] { background: #f2ece1; font-weight: 600 }
+nav a { display: flex; align-items: center; gap: 12px; font-size: 14px; padding: 7px 11px; border-radius: 4px }
+nav a::before { content: ''; flex: none; width: 5px; height: 5px; background: #c6bba8; border-radius: 50% }
+nav a:hover { background: var(--cream) }
+nav a[aria-current] { background: #f0e8da; font-weight: 600 }
 nav a[aria-current]::before { background: var(--accent) }
-section { background: #f8f5ef; border-inline: 1px solid var(--rule) }
-section h2 { margin: 23px 26px 4px }
+nav p { margin: 20px 10px; color: var(--muted) }
+section { background: var(--cream); border-inline: 1px solid var(--rule) }
+.heading { display: flex; align-items: center; justify-content: space-between; margin: 26px 32px 0 }
+button { border: none; background: transparent; font: 14px var(--font); color: var(--accent); cursor: pointer; padding: 4px }
+button:hover { text-decoration: underline }
 #canvas { flex: 1 }
-#map { display: flex; align-items: center; justify-content: space-between; position: relative; min-height: 100%; padding: 18px 5% }
-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
-svg > path { fill: none; stroke: #a19685; stroke-width: 1.4 }
+#map { display: flex; align-items: center; justify-content: space-between; position: relative; min-height: 100%; padding: 15px 5% }
+#map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+#map svg > path { fill: none; stroke: #b4a488; stroke-width: 1.45 }
+#map svg > path.highlight { stroke: var(--accent); stroke-width: 2 }
 #hub, #branches a { position: relative; overflow-wrap: anywhere }
 #hub {
-  width: 32%;
-  padding: 20px 10px 20px 0;
+  width: 28%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 15px;
   text-align: right;
-  font: 600 18px/1.3 var(--font);
-  color: var(--accent);
-  border-right: 2px solid #a19685;
+  font: 600 clamp(19px,1.8vw,28px)/1.2 var(--font);
+  letter-spacing: -.6px;
+  border-right: 2px solid #927a54;
 }
-#branches { width: 48%; display: grid; gap: 15px; min-width: 0 }
-#branches a { padding: 7px 0 7px 12px }
-#branches small { display: block; margin-bottom: 2px }
-#branches b { font: 500 15px/1.4 var(--font) }
-#branches a:hover b { text-decoration: underline; text-underline-offset: 4px }
-footer { padding: 14px 26px; font-size: 13px; color: var(--muted) }
-article { padding: 27px }
-article > small { color: var(--accent) }
-article h2 { margin: 12px 0; font: 600 24px/1.25 var(--font); overflow-wrap: anywhere }
-article p { font: 15px/1.6 var(--font) }
-article h3 { margin: 24px 0 10px; border-top: 1px solid var(--rule); padding-top: 16px }
-article a { color: var(--accent); text-underline-offset: 3px; margin: 9px 0; font-size: 14px }
+#branches { width: 47%; display: grid; gap: clamp(10px,2vh,24px); min-width: 0 }
+#branches a { display: flex; flex-direction: column; align-items: flex-start; padding: 7px 0 7px 14px; gap: 3px }
+#branches a[data-incoming=true] { flex-direction: column-reverse }
+#branches small { color: #71624c; font-size: 14px }
+#branches b { font: 600 17px/1.35 var(--font); letter-spacing: -.2px }
+#branches .highlight b { text-decoration: underline; text-underline-offset: 4px; color: var(--accent) }
+footer { margin: 0 32px; padding: 15px 0 18px; font-size: 13px; color: #605745; border-top: 1px solid #e1d9ca }
+article { padding: 28px clamp(22px,2.2vw,36px) }
+article > small { font-size: 14px }
+article h2 { margin: 10px 0 16px; font: 600 30px/1.18 var(--font); letter-spacing: -.8px; overflow-wrap: anywhere }
+article p { margin: 0 0 30px; font: 16px/1.62 var(--font) }
+article h3 { margin: 28px 0 10px; border-top: 1px solid var(--rule); padding-top: 19px; font-size: 14px; font-weight: 600 }
+article a { display: block; text-decoration-color: #b7a785; text-underline-offset: 4px; margin: 10px 0; font-size: 14px }
+article a:hover { color: var(--accent) }
+@media (min-width: 901px) {
+  #branches:has(a:nth-child(7)) { gap: clamp(3px, calc(8vh - 57px), 13px) }
+  #branches:has(a:nth-child(7)) a { padding-block: 3px; gap: 1px }
+  #map:has(a:nth-child(7)) { padding-block: 7px }
+}
+@media (max-width: 1100px) {
+  #branches b { font-size: 15px }
+  #branches small { font-size: 13px }
+  #map { padding-inline: 3% }
+  #hub { font-size: 17px; width: 32%; padding-right: 9px }
+  .heading, footer { margin-inline: 22px }
+}
 @media (max-width: 900px) {
   body, main, header { display: block; height: auto }
-  h1 { font-size: 16px; margin: 8px 24px 0 }
+  header { padding-block: 14px }
+  header span, kbd { display: none }
+  h1 { font-size: 14px; margin: 10px 24px 0 }
+  aside { padding-top: 16px }
+  .search { margin-top: 6px }
+  input { font-size: 16px }
   nav { max-height: 180px }
   section { border-block: 1px solid var(--rule) }
-  #hub { font-size: 17px; width: 35%; padding-right: 6px }
-  #branches b { font-size: 14px }
-  #map { padding: 20px 3% }
+  .heading { margin-top: 18px }
+  #branches { width: 49%; gap: 7px }
+  #branches a { padding-left: 10px }
   article { padding: 22px }
-}
-@media (min-width: 901px) {
-  #branches:has(a:nth-child(7)) { gap: 6px }
-  #branches:has(a:nth-child(7)) a { padding-block: 4px }
-  #map:has(a:nth-child(7)) { padding-block: 8px }
 }
